@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="uz" dir="ltr">
 <head>
+    <script src="storage.js?v=12"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Meva xotira o'yini</title>
@@ -659,12 +660,36 @@
             }
         }
 
+        function calculateMemoPoints(attemptsCount, sec) {
+            const extraAttempts = Math.max(0, attemptsCount - TOTAL_PAIRS);
+            const raw = 300 - extraAttempts * 12 - sec * 2;
+            return Math.max(50, raw);
+        }
+
+        function reportMemoResult(points, details) {
+            const payload = {
+                type: 'GAME_FINISHED',
+                game: 'MemoFruit',
+                points: points,
+                details: details
+            };
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage(payload, '*');
+            }
+            if (typeof recordGameResult === 'function') {
+                recordGameResult(payload);
+            }
+        }
+
         function handleWin() {
             stopTimer();
+            const earned = calculateMemoPoints(attempts, seconds);
             winAttempts.textContent = attempts;
             winAttemptsNum.textContent = attempts;
             winTime.textContent = seconds;
-            setMessage(`🎉 Tabriklayman! Barcha juftliklarni topdingiz!`, true);
+            setMessage(`🎉 Tabriklayman! Barcha juftliklarni topdingiz! (+${earned} ball)`, true);
+
+            reportMemoResult(earned, `${attempts} urinish · ${seconds} sek`);
 
             setTimeout(() => {
                 winOverlay.classList.add('show');
