@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-  <script src="storage.js?v=14"></script>
+  <script src="storage.js?v=21"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>15 Puzzle — Stamp Press</title>
@@ -411,8 +411,10 @@
       }
 
       function calculatePuzzlePoints(moveCount, sec) {
-        const raw = 500 - moveCount * 2 - sec;
-        return Math.max(80, raw);
+        const extraMoves = Math.max(0, moveCount - 45);
+        const extraSec = Math.max(0, sec - 35);
+        const raw = 200 - extraMoves - Math.floor(extraSec / 2);
+        return Math.min(200, Math.max(40, raw));
       }
 
       function reportPuzzleResult(points, details) {
