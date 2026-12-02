@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>My Games Portfolio</title>
-    <script src="storage.js"></script>
+    <script src="storage.js?v=11"></script>
     <style>
       :root {
         --bg: #0b1020;
@@ -1458,23 +1458,34 @@
       }
 
       function launchGameFromModal() {
-        const profile = getAuthenticatedProfile();
-        if (!profile) {
-          checkAuthAndBoot();
-          return;
-        }
         if (!activeGameUrl) {
           alert("Iltimos, o'yin havolasini kiriting!");
           return;
         }
-        closeModal();
-        
+        let playerName = "O'yinchi";
+        if (typeof getAuthenticatedProfile === 'function') {
+          const profile = getAuthenticatedProfile();
+          if (!profile) {
+            checkAuthAndBoot();
+            return;
+          }
+          playerName = profile.name;
+        }
+
+        document.getElementById('gameModal').style.display = 'none';
+        if (typeof modalBackStack !== 'undefined') {
+          const gmPos = modalBackStack.indexOf(closeModal);
+          if (gmPos !== -1) modalBackStack.splice(gmPos, 1);
+        }
+
         const gamePlayModal = document.getElementById('gamePlayModal');
         const gameIframe = document.getElementById('gameIframe');
-        document.getElementById('gameModalTitle').textContent = `${activeGameTitle} · ${profile.name}`;
+        document.getElementById('gameModalTitle').textContent = `${activeGameTitle} · ${playerName}`;
         gameIframe.src = activeGameUrl;
         gamePlayModal.style.display = 'flex';
-        registerModalBack(closeGamePlayModal);
+        if (typeof registerModalBack === 'function') {
+          registerModalBack(closeGamePlayModal);
+        }
       }
 
       document.getElementById('launchBtn').addEventListener('click', launchGameFromModal);
