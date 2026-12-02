@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Profil — Azadbei</title>
-    <script src="storage.js?v=12"></script>
+    <script src="storage.js?v=14"></script>
     <style>
       :root {
         --bg: #0b1020;
@@ -847,12 +847,12 @@
         }
       }
 
-      function renderProfileLeaderboard() {
-        const { top10, myRank } = getLeaderboardData();
-        const rankText = myRank ? `Siz ${myRank} - o'rindasiz` : "O'rningiz aniqlanmoqda";
-        document.getElementById('profileMyRankPill').textContent = rankText;
-
-        const listEl = document.getElementById('profileLeaderboardList');
+      function renderLeaderboardInto(listEl, pillEl, data) {
+        const { top10, myRank } = data;
+        if (pillEl) {
+          pillEl.textContent = myRank ? `Siz ${myRank} - o'rindasiz` : "O'rningiz aniqlanmoqda";
+        }
+        if (!listEl) return;
         if (top10.length === 0) {
           listEl.innerHTML = `<div class="empty-history">Reytingda hali ishtirokchilar yo'q.</div>`;
           return;
@@ -874,6 +874,14 @@
             </div>
           `;
         }).join('');
+      }
+
+      async function renderProfileLeaderboard() {
+        const pillEl = document.getElementById('profileMyRankPill');
+        const listEl = document.getElementById('profileLeaderboardList');
+        renderLeaderboardInto(listEl, pillEl, getLeaderboardData());
+        const liveData = await fetchGlobalLeaderboardData();
+        renderLeaderboardInto(listEl, pillEl, liveData);
       }
 
       function renderProfilePage() {
@@ -952,32 +960,14 @@
         }
       });
 
-      function openTopModal() {
-        const { top10, myRank } = getLeaderboardData();
-        document.getElementById('topModalRankPill').textContent = myRank ? `Siz ${myRank} - o'rindasiz` : "O'rningiz aniqlanmoqda";
+      async function openTopModal() {
+        const pillEl = document.getElementById('topModalRankPill');
         const listEl = document.getElementById('topModalList');
-        if (top10.length === 0) {
-          listEl.innerHTML = `<div class="empty-history">Reytingda hali ishtirokchilar yo'q.</div>`;
-        } else {
-          listEl.innerHTML = top10.map(item => {
-            const rankClass = item.rank === 1 ? 'top1' : item.rank === 2 ? 'top2' : item.rank === 3 ? 'top3' : '';
-            return `
-              <div class="lb-row ${item.isCurrentUser ? 'me' : ''}">
-                <div class="lb-left">
-                  <div class="lb-rank ${rankClass}">${item.rank}</div>
-                  <div class="lb-avatar" style="background:${item.avatarColor}">${(item.name || 'U').charAt(0).toUpperCase()}</div>
-                  <div style="min-width:0;">
-                    <div class="lb-name">${item.name} ${item.isCurrentUser ? '(Siz)' : ''}</div>
-                    <div class="lb-games">Level ${item.level} · ${item.gamesPlayed} ta o'yin</div>
-                  </div>
-                </div>
-                <div class="lb-score">${item.totalScore.toLocaleString()} ball</div>
-              </div>
-            `;
-          }).join('');
-        }
+        renderLeaderboardInto(listEl, pillEl, getLeaderboardData());
         document.getElementById('topModal').style.display = 'flex';
         registerModalBack(closeTopModal);
+        const liveData = await fetchGlobalLeaderboardData();
+        renderLeaderboardInto(listEl, pillEl, liveData);
       }
 
       function closeTopModal(fromPopstate = false) {
@@ -1024,6 +1014,11 @@
 
         document.getElementById('settingsCreatedDate').textContent = formatPlayedDate(active.createdAt);
         document.getElementById('settingsRankValue').textContent = myRank ? `${myRank} - o'rin` : '-';
+        fetchGlobalLeaderboardData().then(d => {
+          if (d && d.myRank) {
+            document.getElementById('settingsRankValue').textContent = `${d.myRank} - o'rin`;
+          }
+        });
         document.getElementById('settingsNameInput').value = active.name;
         document.getElementById('settingsCurrentPass').value = '';
         document.getElementById('settingsNewPass').value = '';
