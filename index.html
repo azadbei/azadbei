@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>My Games Portfolio</title>
-    <script src="storage.js?v=14"></script>
+    <script src="storage.js?v=21"></script>
     <style>
       :root {
         --bg: #0b1020;
@@ -497,11 +497,61 @@
         font-weight: 700;
       }
 
+      .lb-tabs {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        margin-bottom: 12px;
+        background: rgba(255, 255, 255, 0.03);
+        padding: 5px;
+        border-radius: 13px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+      }
+
+      .lb-tab-btn {
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--muted);
+        padding: 7px 6px;
+        border-radius: 9px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .lb-tab-btn:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .lb-tab-btn.active {
+        background: rgba(249, 115, 22, 0.18);
+        border-color: rgba(249, 115, 22, 0.42);
+        color: #fed7aa;
+      }
+
+      .lb-subnote {
+        font-size: 0.76rem;
+        color: var(--muted);
+        text-align: left;
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
       .leaderboard-list, .history-list {
         display: flex;
         flex-direction: column;
         gap: 8px;
         text-align: left;
+        max-height: 54vh;
+        overflow-y: auto;
+        padding-right: 2px;
       }
 
       .lb-row {
@@ -804,6 +854,40 @@
         stroke-linejoin: round;
       }
 
+      .modal-score-info {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+
+      .max-score-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: rgba(249, 115, 22, 0.16);
+        border: 1px solid rgba(249, 115, 22, 0.4);
+        color: #fed7aa;
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+
+      .diff-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 11px;
+        border-radius: 999px;
+        background: rgba(56, 189, 248, 0.14);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        color: #bae6fd;
+        font-size: 0.78rem;
+        font-weight: 700;
+      }
+
       .modal-tech {
         display: flex;
         justify-content: center;
@@ -943,8 +1027,8 @@
 
         <form id="gateRegisterForm" class="gate-form" style="display:none;">
           <div class="gate-field">
-            <label for="gateRegName">Yangi profil nomi</label>
-            <input type="text" id="gateRegName" class="gate-input" placeholder="Ismingiz yoki nickname" maxlength="28" required />
+            <label for="gateRegName">Yangi profil nomi (ingliz harflari, kamida 4 ta)</label>
+            <input type="text" id="gateRegName" class="gate-input" placeholder="Masalan: Azadbei" minlength="4" maxlength="20" pattern="[A-Za-z0-9_]{4,20}" title="Faqat ingliz harflari (A-Z, a-z) va raqamlar, kamida 4 ta belgi" required />
           </div>
           <div class="gate-field">
             <label for="gateRegPassword">Parol o'rnating (kamida 4 belgi)</label>
@@ -1042,8 +1126,18 @@
       <div class="modal-content">
         <span class="close-btn" onclick="closeTopModal()">&times;</span>
         <div class="modal-head-row">
-          <h2>Top reyting (1–10)</h2>
+          <h2>Reyting</h2>
           <span class="my-rank-pill" id="topModalRankPill">Siz 1 - o'rindasiz</span>
+        </div>
+        <div class="lb-tabs" id="topModalTabs">
+          <button type="button" class="lb-tab-btn active" data-cat="all" onclick="switchTopCategory('all')">Barchasi</button>
+          <button type="button" class="lb-tab-btn" data-cat="MemoFruit" onclick="switchTopCategory('MemoFruit')">MemoFruit</button>
+          <button type="button" class="lb-tab-btn" data-cat="Rangli Topishmoq" onclick="switchTopCategory('Rangli Topishmoq')">Rangli</button>
+          <button type="button" class="lb-tab-btn" data-cat="15 Puzzle" onclick="switchTopCategory('15 Puzzle')">15 Puzzle</button>
+        </div>
+        <div class="lb-subnote">
+          <span id="topModalCatLabel">Barcha profillar umumiy reytingi</span>
+          <span id="topModalCountLabel">0 ta profil</span>
         </div>
         <div class="leaderboard-list" id="topModalList"></div>
       </div>
@@ -1055,6 +1149,13 @@
         <span class="close-btn" onclick="closeHistoryModal()">&times;</span>
         <div class="modal-head-row">
           <h2 id="historyModalTitle">O'yin tarixi</h2>
+          <span class="my-rank-pill" id="historyModalCountPill">0 / 10 ta o'yin</span>
+        </div>
+        <div class="lb-tabs" id="historyModalTabs">
+          <button type="button" class="lb-tab-btn active" data-hcat="all" onclick="switchHistoryCategory('all')">Barchasi</button>
+          <button type="button" class="lb-tab-btn" data-hcat="MemoFruit" onclick="switchHistoryCategory('MemoFruit')">MemoFruit</button>
+          <button type="button" class="lb-tab-btn" data-hcat="Rangli Topishmoq" onclick="switchHistoryCategory('Rangli Topishmoq')">Rangli</button>
+          <button type="button" class="lb-tab-btn" data-hcat="15 Puzzle" onclick="switchHistoryCategory('15 Puzzle')">15 Puzzle</button>
         </div>
         <div class="history-list" id="historyModalList"></div>
       </div>
@@ -1076,6 +1177,11 @@
             <line x1="3" y1="10" x2="21" y2="10"></line>
           </svg>
           <span>Yaratilgan: 11.09.2026</span>
+        </div>
+
+        <div class="modal-score-info">
+          <span class="diff-pill" id="modalDifficulty">Qiyinlik: O'rtacha</span>
+          <span class="max-score-pill" id="modalMaxScore">Maksimal ball: 0–120 ball</span>
         </div>
 
         <div class="modal-tech">
@@ -1110,21 +1216,27 @@
           url: 'memofruit.html',
           description: 'Klassik va qiziqarli mevalar xotira oʻyini.',
           icon: './MemoFruitLogo.jpg',
-          date: '10.05.2026'
+          date: '10.05.2026',
+          difficulty: "O'rtacha",
+          maxScore: 120
         },
         {
           title: 'Rangli Topishmoq',
           url: 'rangindex.html',
           description: 'Ranglar va diqqatni jamlash oʻyini.',
           icon: './rang.jpg',
-          date: '11.06.2026'
+          date: '11.06.2026',
+          difficulty: 'Oson',
+          maxScore: 100
         },
         {
           title: '15 Puzzle',
           url: 'FifteenPuzzle.html',
           description: 'Mantiqiy raqamlar boshqotirmasi.',
           icon: './puzzle.jpg',
-          date: '20.07.2026'
+          date: '20.07.2026',
+          difficulty: 'Qiyin',
+          maxScore: 200
         }
       ];
 
@@ -1277,20 +1389,56 @@
           .join('');
       }
 
-      function drawTopModalEntries(data) {
-        const { top10, myRank } = data;
+      let activeTopCategory = 'all';
+      let cachedTopLeaderboardBundle = null;
+
+      const TOP_CATEGORY_LABELS = {
+        'all': 'Barcha profillar umumiy reytingi',
+        'MemoFruit': 'MemoFruit — eng yuqori rekordlar',
+        'Rangli Topishmoq': 'Rangli Topishmoq — eng yuqori rekordlar',
+        '15 Puzzle': '15 Puzzle — eng yuqori rekordlar'
+      };
+
+      function switchTopCategory(cat) {
+        activeTopCategory = cat;
+        document.querySelectorAll('#topModalTabs .lb-tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.cat === cat);
+        });
+        drawTopModalEntries(cachedTopLeaderboardBundle || getLeaderboardData());
+      }
+
+      function drawTopModalEntries(bundle) {
+        cachedTopLeaderboardBundle = bundle;
+        const catData = (bundle && bundle.categories && bundle.categories[activeTopCategory]) || bundle;
+        const entries = catData.list || catData.top10 || [];
+        const myRank = catData.myRank;
         const pill = document.getElementById('topModalRankPill');
         const listEl = document.getElementById('topModalList');
+        const catLabel = document.getElementById('topModalCatLabel');
+        const countLabel = document.getElementById('topModalCountLabel');
 
-        pill.textContent = myRank ? `Siz ${myRank} - o'rindasiz` : "O'rningiz aniqlanmoqda";
+        if (catLabel) catLabel.textContent = TOP_CATEGORY_LABELS[activeTopCategory] || '';
+        if (countLabel) {
+          countLabel.textContent = activeTopCategory === 'all'
+            ? `${entries.length} ta profil`
+            : `${entries.length} ta ishtirokchi`;
+        }
 
-        if (top10.length === 0) {
-          listEl.innerHTML = `<div class="empty-history">Reytingda hali ishtirokchilar yo'q.</div>`;
+        pill.textContent = myRank
+          ? `Siz ${myRank} - o'rindasiz`
+          : (activeTopCategory === 'all' ? "O'rningiz aniqlanmoqda" : "Bu o'yinda natija yo'q");
+
+        if (entries.length === 0) {
+          listEl.innerHTML = `<div class="empty-history">Bu bo'limda hali natijalar yo'q.</div>`;
           return;
         }
 
-        listEl.innerHTML = top10.map(item => {
+        listEl.innerHTML = entries.map(item => {
           const rankClass = item.rank === 1 ? 'top1' : item.rank === 2 ? 'top2' : item.rank === 3 ? 'top3' : '';
+          const displayScore = typeof item.score === 'number' ? item.score : (item.totalScore || 0);
+          const subText = activeTopCategory === 'all'
+            ? `Level ${item.level} · ${item.gamesPlayed} ta o'yin`
+            : `Umumiy: ${(item.totalScore || 0).toLocaleString()} ball · Level ${item.level}`;
           return `
             <div class="lb-row ${item.isCurrentUser ? 'me' : ''}">
               <div class="lb-left">
@@ -1298,10 +1446,10 @@
                 <div class="lb-avatar" style="background:${item.avatarColor}">${(item.name || 'U').charAt(0).toUpperCase()}</div>
                 <div style="min-width:0;">
                   <div class="lb-name">${item.name} ${item.isCurrentUser ? '(Siz)' : ''}</div>
-                  <div class="lb-games">Level ${item.level} · ${item.gamesPlayed} ta o'yin</div>
+                  <div class="lb-games">${subText}</div>
                 </div>
               </div>
-              <div class="lb-score">${item.totalScore.toLocaleString()} ball</div>
+              <div class="lb-score">${displayScore.toLocaleString()} ball</div>
             </div>
           `;
         }).join('');
@@ -1313,15 +1461,39 @@
         drawTopModalEntries(liveData);
       }
 
+      let activeHistoryCategory = 'all';
+
+      function switchHistoryCategory(cat) {
+        activeHistoryCategory = cat;
+        document.querySelectorAll('#historyModalTabs .lb-tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.hcat === cat);
+        });
+        renderHistoryModalContent();
+      }
+
       function renderHistoryModalContent() {
         const profile = getAuthenticatedProfile();
         if (!profile) return;
         document.getElementById('historyModalTitle').textContent = `${profile.name} — O'yin tarixi`;
         const listEl = document.getElementById('historyModalList');
-        const history = profile.history || [];
+        const countPill = document.getElementById('historyModalCountPill');
+
+        let history = [];
+        if (activeHistoryCategory === 'all') {
+          history = (profile.history || []).slice(0, 10);
+        } else {
+          const gHist = typeof getNormalizedGameHistories === 'function'
+            ? getNormalizedGameHistories(profile)
+            : {};
+          history = (gHist[activeHistoryCategory] || []).slice(0, 10);
+        }
+
+        if (countPill) {
+          countPill.textContent = `${history.length} / 10 ta o'yin`;
+        }
 
         if (history.length === 0) {
-          listEl.innerHTML = `<div class="empty-history">Hozircha o'yinlar tarixi bo'sh.</div>`;
+          listEl.innerHTML = `<div class="empty-history">Bu bo'limda hali o'yinlar tarixi yo'q.</div>`;
           return;
         }
 
@@ -1451,6 +1623,8 @@
           <span>Yaratilgan: ${game.date}</span>
         `;
         
+        document.getElementById('modalDifficulty').textContent = `Qiyinlik: ${game.difficulty}`;
+        document.getElementById('modalMaxScore').textContent = `Maksimal ball: 0–${game.maxScore} ball`;
         document.getElementById('modalDesc').textContent = game.description;
         document.getElementById('gameModal').style.display = 'flex';
         registerModalBack(closeModal);
