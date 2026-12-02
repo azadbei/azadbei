@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>My Games Portfolio</title>
-    <script src="storage.js?v=12"></script>
+    <script src="storage.js?v=14"></script>
     <style>
       :root {
         --bg: #0b1020;
@@ -1192,7 +1192,8 @@
           return;
         }
         document.getElementById('gateLoginPassword').value = '';
-        checkAuthAndBoot();
+        syncAllLocalProfilesToCloud();
+      checkAuthAndBoot();
       });
 
       document.getElementById('gateRegisterForm').addEventListener('submit', (e) => {
@@ -1206,7 +1207,8 @@
         }
         document.getElementById('gateRegName').value = '';
         document.getElementById('gateRegPassword').value = '';
-        checkAuthAndBoot();
+        syncAllLocalProfilesToCloud();
+      checkAuthAndBoot();
       });
 
       function formatPlayedDate(isoStr) {
@@ -1275,8 +1277,8 @@
           .join('');
       }
 
-      function renderTopModalContent() {
-        const { top10, myRank } = getLeaderboardData();
+      function drawTopModalEntries(data) {
+        const { top10, myRank } = data;
         const pill = document.getElementById('topModalRankPill');
         const listEl = document.getElementById('topModalList');
 
@@ -1303,6 +1305,12 @@
             </div>
           `;
         }).join('');
+      }
+
+      async function renderTopModalContent() {
+        drawTopModalEntries(getLeaderboardData());
+        const liveData = await fetchGlobalLeaderboardData();
+        drawTopModalEntries(liveData);
       }
 
       function renderHistoryModalContent() {
@@ -1479,7 +1487,8 @@
         if (typeof getAuthenticatedProfile === 'function') {
           const profile = getAuthenticatedProfile();
           if (!profile) {
-            checkAuthAndBoot();
+            syncAllLocalProfilesToCloud();
+      checkAuthAndBoot();
             return;
           }
           playerName = profile.name;
@@ -1504,9 +1513,11 @@
       document.getElementById('launchBtn').addEventListener('click', launchGameFromModal);
 
       window.addEventListener('storage', () => {
-        checkAuthAndBoot();
+        syncAllLocalProfilesToCloud();
+      checkAuthAndBoot();
       });
 
+      syncAllLocalProfilesToCloud();
       checkAuthAndBoot();
     </script>
   </body>
