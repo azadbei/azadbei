@@ -1334,19 +1334,23 @@
       function openTopModal() {
         renderTopModalContent();
         document.getElementById('topModal').style.display = 'flex';
+        registerModalBack(closeTopModal);
       }
 
-      function closeTopModal() {
+      function closeTopModal(fromPopstate = false) {
         document.getElementById('topModal').style.display = 'none';
+        unregisterModalBack(closeTopModal, fromPopstate);
       }
 
       function openHistoryModal() {
         renderHistoryModalContent();
         document.getElementById('historyModal').style.display = 'flex';
+        registerModalBack(closeHistoryModal);
       }
 
-      function closeHistoryModal() {
+      function closeHistoryModal(fromPopstate = false) {
         document.getElementById('historyModal').style.display = 'none';
+        unregisterModalBack(closeHistoryModal, fromPopstate);
       }
 
       function showScoreToast(text) {
@@ -1374,6 +1378,40 @@
         }
       });
 
+      
+      // --- TELEFON / BRAUZER ORQAGA (<) TUGMASI BOSHQARUVI ---
+      let modalBackStack = [];
+
+      function registerModalBack(closeFn) {
+        if (!modalBackStack.includes(closeFn)) {
+          modalBackStack.push(closeFn);
+          try {
+            history.pushState({ modalOverlay: true, idx: modalBackStack.length }, '');
+          } catch (e) {}
+        }
+      }
+
+      function unregisterModalBack(closeFn, fromPopstate = false) {
+        const pos = modalBackStack.indexOf(closeFn);
+        if (pos !== -1) {
+          modalBackStack.splice(pos, 1);
+          if (!fromPopstate && history.state && history.state.modalOverlay) {
+            try {
+              history.back();
+            } catch (e) {}
+          }
+        }
+      }
+
+      window.addEventListener('popstate', () => {
+        if (modalBackStack.length > 0) {
+          const fn = modalBackStack.pop();
+          try {
+            fn(true);
+          } catch (e) {}
+        }
+      });
+
       function openModal(index) {
         const game = defaultGames[index];
         activeGameUrl = game.url;
@@ -1394,17 +1432,20 @@
         
         document.getElementById('modalDesc').textContent = game.description;
         document.getElementById('gameModal').style.display = 'flex';
+        registerModalBack(closeModal);
       }
 
-      function closeModal() {
+      function closeModal(fromPopstate = false) {
         document.getElementById('gameModal').style.display = 'none';
+        unregisterModalBack(closeModal, fromPopstate);
       }
 
-      function closeGamePlayModal() {
+      function closeGamePlayModal(fromPopstate = false) {
         document.getElementById('gamePlayModal').style.display = 'none';
         document.getElementById('gameIframe').src = '';
         renderProfileSummary();
         renderGames();
+        unregisterModalBack(closeGamePlayModal, fromPopstate);
       }
 
       function closeModalOnOutside(event, modalId) {
@@ -1433,6 +1474,7 @@
         document.getElementById('gameModalTitle').textContent = `${activeGameTitle} · ${profile.name}`;
         gameIframe.src = activeGameUrl;
         gamePlayModal.style.display = 'flex';
+        registerModalBack(closeGamePlayModal);
       }
 
       document.getElementById('launchBtn').addEventListener('click', launchGameFromModal);
