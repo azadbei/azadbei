@@ -234,6 +234,18 @@ function recordGameResult({ game, points, details }) {
   const safePoints = Math.max(0, Math.round(Number(points) || 0));
   const profile = profiles[idx];
 
+  const latest = (profile.history && profile.history[0]) || null;
+  if (
+    latest &&
+    latest.game === game &&
+    latest.points === safePoints &&
+    (latest.details || '') === (details || '') &&
+    latest.playedAt &&
+    (Date.now() - new Date(latest.playedAt).getTime()) < 3000
+  ) {
+    return { profile, entry: latest };
+  }
+
   profile.totalScore = (profile.totalScore || 0) + safePoints;
   profile.gamesPlayed = (profile.gamesPlayed || 0) + 1;
   if (!profile.bestScores) profile.bestScores = {};
