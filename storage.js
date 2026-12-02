@@ -103,14 +103,33 @@ function getActiveProfile() {
 }
 
 // --- FIREBASE CLOUD LEADERBOARD SYNC ---
+function normalizeBestScores(rawBest, historyList) {
+  const best = {
+    'MemoFruit': Math.max(0, Number(rawBest && rawBest['MemoFruit']) || 0),
+    'Rangli Topishmoq': Math.max(0, Number(rawBest && rawBest['Rangli Topishmoq']) || 0),
+    '15 Puzzle': Math.max(0, Number(rawBest && rawBest['15 Puzzle']) || 0)
+  };
+  if (Array.isArray(historyList)) {
+    historyList.forEach(item => {
+      if (item && item.game && Object.prototype.hasOwnProperty.call(best, item.game)) {
+        const pts = Math.max(0, Number(item.points) || 0);
+        if (pts > best[item.game]) best[item.game] = pts;
+      }
+    });
+  }
+  return best;
+}
+
 function buildPublicPlayerPayload(profile) {
   const totalScore = Math.max(0, Number(profile.totalScore) || 0);
+  const bestScores = normalizeBestScores(profile.bestScores, profile.history);
   return {
     id: profile.id,
-    name: String(profile.name || 'Player').slice(0, 28),
+    name: String(profile.name || 'Player').slice(0, 20),
     avatarColor: profile.avatarColor || '#f97316',
     totalScore: totalScore,
     gamesPlayed: Math.max(0, Number(profile.gamesPlayed) || 0),
+    bestScores: bestScores,
     level: getLevelInfo(totalScore).level,
     updatedAt: new Date().toISOString()
   };
@@ -178,12 +197,48 @@ function loginWithCredentials(name, password) {
   return { ok: true, profile: matched };
 }
 
-function createProfile(name, password, avatarColor = '#f97316') {
-  const cleanName = String(name || '').trim();
-  const pass = String(password || '');
-  if (!cleanName) {
-    return { ok: false, error: "Profil nomini kiriting." };
+function validateNickname(rawName) {
+  const clean = String(rawName || '').trim();
+  if (clean.length < 4) {
+    return { ok: false, error: "Profil nomi kamida 4 ta belgidan iborat bo'lishi kerak." };
   }
+  if (clean.length > 20) {
+    return { ok: false, error: "Profil nomi 20 ta belgidan oshmasligi kerak." };
+  }
+  if (!/^[A-Za-z0-9_]+$/.test(clean) || !/[A-Za-z]/.test(clean)) {
+    return { ok: false, error: "Profil nomi faqat ingliz harflari (A-Z, a-z) va raqamlardan iborat bo'lishi shart." };
+  }
+  return { ok: true, value: clean };
+}
+
+function getNormalizedGameHistories(profile) {
+  const games = ['MemoFruit', 'Rangli Topishmoq', '15 Puzzle'];
+  const result = {
+    'MemoFruit': [],
+    'Rangli Topishmoq': [],
+    '15 Puzzle': []
+  };
+  const existingMap = (profile && profile.gameHistories && typeof profile.gameHistories === 'object')
+    ? profile.gameHistories
+    : null;
+
+  games.forEach(g => {
+    if (existingMap && Array.isArray(existingMap[g])) {
+      result[g] = existingMap[g].slice(0, 10);
+    } else if (profile && Array.isArray(profile.history)) {
+      result[g] = profile.history.filter(item => item && item.game === g).slice(0, 10);
+    }
+  });
+  return result;
+}
+
+function createProfile(name, password, avatarColor = '#f97316') {
+  const check = validateNickname(name);
+  if (!check.ok) {
+    return { ok: false, error: check.error };
+  }
+  const cleanName = check.value;
+  const pass = String(password || '');
   if (pass.length < 4) {
     return { ok: false, error: "Parol kamida 4 ta belgidan iborat bo'lishi kerak." };
   }
@@ -196,7 +251,7 @@ function createProfile(name, password, avatarColor = '#f97316') {
 
   const newProfile = {
     id: 'user_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
-    name: cleanName.slice(0, 28),
+    name: cleanName,
     passwordHash: hashPassword(pass),
     avatarColor: avatarColor || '#f97316',
     createdAt: new Date().toISOString(),
@@ -207,7 +262,12 @@ function createProfile(name, password, avatarColor = '#f97316') {
       'Rangli Topishmoq': 0,
       '15 Puzzle': 0
     },
-    history: []
+    history: [],
+    gameHistories: {
+      'MemoFruit': [],
+      'Rangli Topishmoq': [],
+      '15 Puzzle': []
+    }
   };
 
   profiles.push(newProfile);
@@ -229,11 +289,12 @@ function updateActiveProfileSettings({ newName, newColor, currentPassword, newPa
   const target = profiles[idx];
 
   if (newName !== undefined) {
-    const clean = String(newName || '').trim();
-    if (!clean) return { ok: false, error: "Profil nomi bo'sh bo'lmasligi kerak." };
+    const check = validateNickname(newName);
+    if (!check.ok) return { ok: false, error: check.error };
+    const clean = check.value;
     const dup = profiles.some(p => p.id !== target.id && String(p.name || '').trim().toLowerCase() === clean.toLowerCase());
     if (dup) return { ok: false, error: "Bu profil nomi band. Boshqa nom tanlang." };
-    target.name = clean.slice(0, 28);
+    target.name = clean;
   }
 
   if (newColor) {
@@ -316,7 +377,13 @@ function recordGameResult({ game, points, details }) {
     playedAt: new Date().toISOString()
   };
 
-  profile.history = [entry, ...(profile.history || [])].slice(0, 100);
+  profile.history = [entry, ...(profile.history || [])].slice(0, 10);
+  const gHist = getNormalizedGameHistories(profile);
+  if (Object.prototype.hasOwnProperty.call(gHist, game)) {
+    gHist[game] = [entry, ...gHist[game]].slice(0, 10);
+  }
+  profile.gameHistories = gHist;
+
   profiles[idx] = profile;
   saveProfiles(profiles);
   syncProfileToCloud(profile);
@@ -330,6 +397,11 @@ function clearActiveProfileHistory() {
   const idx = profiles.findIndex(p => p.id === active.id);
   if (idx === -1) return;
   profiles[idx].history = [];
+  profiles[idx].gameHistories = {
+    'MemoFruit': [],
+    'Rangli Topishmoq': [],
+    '15 Puzzle': []
+  };
   profiles[idx].totalScore = 0;
   profiles[idx].gamesPlayed = 0;
   profiles[idx].bestScores = {
@@ -341,43 +413,74 @@ function clearActiveProfileHistory() {
   syncProfileToCloud(profiles[idx]);
 }
 
-function formatLeaderboardEntries(entriesList, isCloud = false) {
+function buildCategoryRanking(entriesList, category = 'all', isCloud = false) {
   const active = getAuthenticatedProfile();
-  const sorted = entriesList
-    .slice()
-    .sort((a, b) => {
-      const diff = (Number(b.totalScore) || 0) - (Number(a.totalScore) || 0);
-      if (diff !== 0) return diff;
-      return (Number(b.gamesPlayed) || 0) - (Number(a.gamesPlayed) || 0);
-    });
+  const isAll = category === 'all';
 
-  const top10 = sorted.slice(0, 10).map((p, i) => {
-    const score = Math.max(0, Number(p.totalScore) || 0);
+  const mapped = entriesList.map(p => {
+    const best = normalizeBestScores(p.bestScores, p.history);
+    const totalScore = Math.max(0, Number(p.totalScore) || 0);
+    const catScore = isAll ? totalScore : (best[category] || 0);
     return {
-      rank: i + 1,
       id: p.id,
       name: p.name || 'Player',
       avatarColor: p.avatarColor || '#f97316',
-      totalScore: score,
+      score: catScore,
+      totalScore: totalScore,
       gamesPlayed: Math.max(0, Number(p.gamesPlayed) || 0),
-      level: getLevelInfo(score).level,
+      level: getLevelInfo(totalScore).level,
       isCurrentUser: active ? p.id === active.id : false
     };
   });
 
+  const filtered = isAll ? mapped : mapped.filter(item => item.score > 0);
+
+  const sorted = filtered.sort((a, b) => {
+    const diff = b.score - a.score;
+    if (diff !== 0) return diff;
+    const totalDiff = b.totalScore - a.totalScore;
+    if (totalDiff !== 0) return totalDiff;
+    return b.gamesPlayed - a.gamesPlayed;
+  });
+
+  const list = sorted.map((item, i) => ({
+    ...item,
+    rank: i + 1
+  }));
+
   let myRank = null;
   if (active) {
-    const foundIdx = sorted.findIndex(p => p.id === active.id);
+    const foundIdx = list.findIndex(p => p.id === active.id);
     if (foundIdx !== -1) {
       myRank = foundIdx + 1;
     }
   }
 
   return {
-    top10,
+    category,
+    list,
+    top10: list.slice(0, 10),
     myRank,
-    totalUsers: sorted.length,
+    totalUsers: list.length,
     isInTop10: myRank !== null && myRank <= 10,
+    isCloud
+  };
+}
+
+function buildAllCategoriesLeaderboard(entriesList, isCloud = false) {
+  const allData = buildCategoryRanking(entriesList, 'all', isCloud);
+  const memoData = buildCategoryRanking(entriesList, 'MemoFruit', isCloud);
+  const rangData = buildCategoryRanking(entriesList, 'Rangli Topishmoq', isCloud);
+  const puzzleData = buildCategoryRanking(entriesList, '15 Puzzle', isCloud);
+
+  return {
+    ...allData,
+    categories: {
+      'all': allData,
+      'MemoFruit': memoData,
+      'Rangli Topishmoq': rangData,
+      '15 Puzzle': puzzleData
+    },
     isCloud
   };
 }
@@ -388,11 +491,11 @@ function getLeaderboardData() {
     if (cachedRaw) {
       const cachedList = JSON.parse(cachedRaw);
       if (Array.isArray(cachedList) && cachedList.length > 0) {
-        return formatLeaderboardEntries(cachedList, true);
+        return buildAllCategoriesLeaderboard(cachedList, true);
       }
     }
   } catch (e) {}
-  return formatLeaderboardEntries(getProfiles(), false);
+  return buildAllCategoriesLeaderboard(getProfiles(), false);
 }
 
 async function fetchGlobalLeaderboardData() {
@@ -416,23 +519,38 @@ async function fetchGlobalLeaderboardData() {
             name: val.name || 'Player',
             avatarColor: val.avatarColor || '#f97316',
             totalScore: Math.max(0, Number(val.totalScore) || 0),
-            gamesPlayed: Math.max(0, Number(val.gamesPlayed) || 0)
+            gamesPlayed: Math.max(0, Number(val.gamesPlayed) || 0),
+            bestScores: normalizeBestScores(val.bestScores, null)
           });
         }
       });
     }
 
-    // Ensure local profiles are also reflected with up-to-date local scores
     for (const lp of getProfiles()) {
+      const localPayload = buildPublicPlayerPayload(lp);
       const existing = mergedMap.get(lp.id);
-      if (!existing || (lp.totalScore || 0) >= existing.totalScore) {
-        mergedMap.set(lp.id, buildPublicPlayerPayload(lp));
+      if (!existing) {
+        mergedMap.set(lp.id, localPayload);
+      } else {
+        const mergedBest = {
+          'MemoFruit': Math.max(existing.bestScores['MemoFruit'] || 0, localPayload.bestScores['MemoFruit'] || 0),
+          'Rangli Topishmoq': Math.max(existing.bestScores['Rangli Topishmoq'] || 0, localPayload.bestScores['Rangli Topishmoq'] || 0),
+          '15 Puzzle': Math.max(existing.bestScores['15 Puzzle'] || 0, localPayload.bestScores['15 Puzzle'] || 0)
+        };
+        mergedMap.set(lp.id, {
+          ...existing,
+          name: localPayload.name,
+          avatarColor: localPayload.avatarColor,
+          totalScore: Math.max(existing.totalScore || 0, localPayload.totalScore || 0),
+          gamesPlayed: Math.max(existing.gamesPlayed || 0, localPayload.gamesPlayed || 0),
+          bestScores: mergedBest
+        });
       }
     }
 
     const mergedList = Array.from(mergedMap.values());
     localStorage.setItem(STORAGE_KEYS.CLOUD_CACHE, JSON.stringify(mergedList));
-    return formatLeaderboardEntries(mergedList, true);
+    return buildAllCategoriesLeaderboard(mergedList, true);
   } catch (e) {
     return getLeaderboardData();
   }
