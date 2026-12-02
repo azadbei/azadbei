@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
+  <script src="storage.js?v=12"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>15 Puzzle — Stamp Press</title>
@@ -408,11 +409,33 @@
         timerEl.textContent = `${m}:${s}`;
       }
 
+      function calculatePuzzlePoints(moveCount, sec) {
+        const raw = 500 - moveCount * 2 - sec;
+        return Math.max(80, raw);
+      }
+
+      function reportPuzzleResult(points, details) {
+        const payload = {
+          type: 'GAME_FINISHED',
+          game: '15 Puzzle',
+          points: points,
+          details: details
+        };
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage(payload, '*');
+        }
+        if (typeof recordGameResult === 'function') {
+          recordGameResult(payload);
+        }
+      }
+
       function finishGame() {
         stopTimer();
         solvedOnce = true;
-        winStats.textContent = `${moves} yurish · ${timerEl.textContent}`;
+        const earned = calculatePuzzlePoints(moves, seconds);
+        winStats.textContent = `${moves} yurish · ${timerEl.textContent} · +${earned} ball`;
         winBanner.classList.add('show');
+        reportPuzzleResult(earned, `${moves} yurish · ${timerEl.textContent}`);
       }
 
       function newGame() {
