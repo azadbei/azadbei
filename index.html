@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>My Games Portfolio</title>
+    <script src="storage.js"></script>
     <style>
       :root {
         --bg: #0b1020;
@@ -31,6 +32,168 @@
         color: var(--text);
         display: flex;
         flex-direction: column;
+      }
+
+      /* --- AUTH GATE OVERLAY --- */
+      .auth-gate {
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(circle at top, #1e293b 0%, #0b1020 75%);
+        z-index: 5000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 16px;
+        overflow-y: auto;
+      }
+
+      .auth-gate.hidden {
+        display: none;
+      }
+
+      .auth-gate-card {
+        width: 100%;
+        max-width: 430px;
+        background: rgba(15, 23, 42, 0.96);
+        border: 1px solid rgba(249, 115, 22, 0.35);
+        border-radius: 24px;
+        padding: 28px 24px;
+        box-shadow: 0 30px 70px rgba(0, 0, 0, 0.7);
+      }
+
+      .gate-brand {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font-weight: 800;
+        font-size: 1.25rem;
+        color: #fff;
+        margin-bottom: 6px;
+      }
+
+      .gate-brand .dot {
+        width: 11px;
+        height: 11px;
+        border-radius: 3px;
+        background: var(--primary);
+        transform: rotate(45deg);
+      }
+
+      .gate-subtitle {
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.88rem;
+        line-height: 1.45;
+        margin: 0 0 20px;
+      }
+
+      .gate-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 16px;
+        background: rgba(255, 255, 255, 0.03);
+        padding: 4px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+      }
+
+      .gate-tab {
+        padding: 10px;
+        border: none;
+        border-radius: 10px;
+        background: transparent;
+        color: var(--muted);
+        font-weight: 700;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .gate-tab.active {
+        background: linear-gradient(135deg, var(--primary), #ea580c);
+        color: #fff;
+      }
+
+      .gate-form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .gate-field label {
+        display: block;
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-bottom: 5px;
+        font-weight: 600;
+      }
+
+      .gate-input {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: rgba(11, 16, 32, 0.9);
+        color: #fff;
+        font-size: 0.95rem;
+        outline: none;
+      }
+
+      .gate-input:focus {
+        border-color: var(--primary);
+      }
+
+      .gate-colors {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 2px;
+      }
+
+      .gate-swatch {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: 2px solid transparent;
+        cursor: pointer;
+      }
+
+      .gate-swatch.selected {
+        border-color: #fff;
+        transform: scale(1.12);
+      }
+
+      .gate-error {
+        color: #f87171;
+        font-size: 0.82rem;
+        min-height: 18px;
+        text-align: center;
+      }
+
+      .gate-submit {
+        width: 100%;
+        padding: 13px;
+        border: none;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--primary), #ea580c);
+        color: #fff;
+        font-weight: 800;
+        font-size: 0.95rem;
+        cursor: pointer;
+        margin-top: 2px;
+      }
+
+      /* --- ASOSIY SITE QISMI --- */
+      .app-shell.locked {
+        display: none;
+      }
+
+      .app-shell {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
       }
 
       /* --- HEADER --- */
@@ -68,91 +231,100 @@
         transform: rotate(45deg);
       }
 
-      .badge {
-        padding: 5px 10px;
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .active-user-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 12px;
         border-radius: 999px;
-        border: 1px solid rgba(249, 115, 22, 0.3);
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text);
+        text-decoration: none;
+        font-size: 0.78rem;
+        font-weight: 600;
+        transition: border-color 0.2s, background 0.2s;
+      }
+
+      .active-user-pill:hover {
+        border-color: rgba(249, 115, 22, 0.5);
         background: rgba(249, 115, 22, 0.12);
-        color: #ffedd5;
-        font-size: 0.7rem;
+      }
+
+      .user-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--primary);
+      }
+
+      .user-score-chip {
+        color: #fdba74;
         font-weight: 700;
       }
 
       .container {
         max-width: 1200px;
         margin: 0 auto;
-        padding: 20px 16px 40px;
+        padding: 20px 16px 76px;
         flex: 1;
         width: 100%;
       }
 
       /* --- HERO QISMI --- */
-      .hero {
-        display: grid;
-        grid-template-columns: 1fr 1.2fr;
-        gap: 20px;
-        margin-bottom: 30px;
-        align-items: stretch;
-      }
-
-      .hero-card, .spotlight-card {
+      .hero-card {
         background: linear-gradient(145deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.9));
         border: 1px solid var(--border);
         border-radius: 20px;
         padding: 24px;
         box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        margin-bottom: 28px;
       }
 
       .hero-top {
         display: flex;
         align-items: center;
-        gap: 12px;
-        margin-bottom: 12px;
+        gap: 14px;
+        margin-bottom: 18px;
       }
 
       .hero-avatar {
-        width: 44px;
-        height: 44px;
-        border-radius: 12px;
-        background: linear-gradient(135deg, var(--primary), #3b82f6);
+        width: 50px;
+        height: 50px;
+        border-radius: 14px;
+        background: var(--primary);
         display: flex;
         align-items: center;
         justify-content: center;
         color: white;
-      }
-
-      .hero-avatar svg {
-        width: 22px;
-        height: 22px;
-        stroke: currentColor;
-        fill: none;
-        stroke-width: 2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
+        font-size: 1.35rem;
+        font-weight: 800;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+        flex-shrink: 0;
       }
 
       .hero-title-group h1 {
-        margin: 0;
+        margin: 0 0 3px;
         font-size: 1.5rem;
         font-weight: 800;
+        color: #fff;
       }
 
       .hero-title-group span {
-        font-size: 0.8rem;
+        font-size: 0.85rem;
         color: var(--primary);
-        font-weight: 600;
-      }
-
-      .hero-desc {
-        margin: 0 0 20px;
-        color: var(--muted);
-        font-size: 0.92rem;
-        line-height: 1.5;
+        font-weight: 700;
       }
 
       .mini-stats {
         display: grid;
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(3, 1fr);
         gap: 10px;
         border-top: 1px solid var(--border);
         padding-top: 16px;
@@ -164,6 +336,18 @@
         padding: 10px;
         border-radius: 12px;
         text-align: center;
+      }
+
+      .mini-stat strong {
+        display: block;
+        font-size: 1rem;
+        color: #fff;
+        margin-bottom: 2px;
+      }
+
+      .mini-stat span {
+        font-size: 0.72rem;
+        color: var(--muted);
       }
 
       .portfolio-link-card {
@@ -199,87 +383,11 @@
         color: var(--muted);
       }
 
-      /* --- SPOTLIGHT --- */
-      .spotlight-card {
-        background: linear-gradient(135deg, rgba(249, 115, 22, 0.12), rgba(15, 23, 42, 0.95));
-        border: 1px solid rgba(249, 115, 22, 0.3);
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-      }
-
-      .spotlight-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 10px;
-      }
-
-      .spotlight-tag {
-        background: rgba(249, 115, 22, 0.2);
-        color: #ffedd5;
-        padding: 3px 8px;
-        border-radius: 99px;
-        font-size: 0.7rem;
-        font-weight: bold;
-        display: flex;
-        align-items: center;
-        gap: 4px;
-      }
-
-      .spotlight-body {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-      }
-
-      .spotlight-img {
-        width: 70px;
-        height: 70px;
-        border-radius: 14px;
-        overflow: hidden;
-        border: 1px solid var(--border);
-        flex-shrink: 0;
-      }
-
-      .spotlight-img img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-      }
-
-      .spotlight-info h3 {
-        margin: 0 0 4px;
-        font-size: 1.15rem;
-      }
-
-      .spotlight-info p {
-        margin: 0;
-        color: var(--muted);
-        font-size: 0.85rem;
-        line-height: 1.4;
-      }
-
-      .spotlight-btn {
-        margin-top: 14px;
-        width: 100%;
-        padding: 10px;
-        background: linear-gradient(135deg, var(--primary), #ea580c);
-        color: white;
-        border: none;
-        border-radius: 10px;
-        font-weight: bold;
-        font-size: 0.9rem;
-        cursor: pointer;
-        transition: opacity 0.2s;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-      }
-
       .games-header {
-        margin: 20px 0 12px;
+        margin: 8px 0 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
       }
 
       .games-header h2 {
@@ -301,11 +409,21 @@
         padding: 16px;
         cursor: pointer;
         transition: transform 0.2s ease, border-color 0.2s ease;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
       }
 
       .game-card:hover {
         transform: translateY(-3px);
         border-color: rgba(249, 115, 22, 0.5);
+      }
+
+      .game-card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 12px;
       }
 
       .game-icon {
@@ -317,7 +435,6 @@
         border-radius: 12px;
         background: linear-gradient(135deg, rgba(249, 115, 22, 0.25), rgba(56, 189, 248, 0.25));
         font-size: 1.4rem;
-        margin-bottom: 12px;
         overflow: hidden;
       }
 
@@ -325,6 +442,16 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
+      }
+
+      .best-score-badge {
+        font-size: 0.72rem;
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: rgba(249, 115, 22, 0.14);
+        border: 1px solid rgba(249, 115, 22, 0.3);
+        color: #fed7aa;
+        font-weight: 700;
       }
 
       .game-card h3 {
@@ -356,40 +483,172 @@
         color: #bbf7d0;
       }
 
-      /* --- JONLI KO'RISHILAR --- */
-      .live-counter-section {
-        display: flex;
-        justify-content: flex-end;
-        margin-top: 30px;
-      }
-
-      .live-counter {
+      /* --- REYTING VA TARIX RO'YXATLARI --- */
+      .my-rank-pill {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        background: rgba(34, 197, 94, 0.1);
-        border: 1px solid rgba(34, 197, 94, 0.3);
-        padding: 6px 14px;
-        border-radius: 99px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: rgba(249, 115, 22, 0.14);
+        border: 1px solid rgba(249, 115, 22, 0.35);
+        color: #fed7aa;
         font-size: 0.8rem;
-        color: #86efac;
-        font-weight: 600;
-        box-shadow: 0 0 12px rgba(34, 197, 94, 0.15);
-        animation: livePulse 2s infinite;
+        font-weight: 700;
       }
 
-      .live-dot {
-        width: 7px;
-        height: 7px;
-        background-color: #22c55e;
-        border-radius: 50%;
-        box-shadow: 0 0 8px #22c55e;
+      .leaderboard-list, .history-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        text-align: left;
       }
 
-      @keyframes livePulse {
-        0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4); }
-        70% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
-        100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+      .lb-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      .lb-row.me {
+        border-color: rgba(249, 115, 22, 0.45);
+        background: rgba(249, 115, 22, 0.1);
+      }
+
+      .lb-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .lb-rank {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.06);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 0.82rem;
+        color: var(--muted);
+        flex-shrink: 0;
+      }
+
+      .lb-rank.top1 { background: rgba(250, 204, 21, 0.2); color: #fde047; }
+      .lb-rank.top2 { background: rgba(203, 213, 225, 0.2); color: #e2e8f0; }
+      .lb-rank.top3 { background: rgba(251, 146, 60, 0.2); color: #fdba74; }
+
+      .lb-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 0.85rem;
+        color: #fff;
+        flex-shrink: 0;
+      }
+
+      .lb-name {
+        font-weight: 700;
+        font-size: 0.92rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .lb-games {
+        font-size: 0.74rem;
+        color: var(--muted);
+      }
+
+      .lb-score {
+        font-weight: 800;
+        font-size: 0.9rem;
+        color: #fdba74;
+        flex-shrink: 0;
+      }
+
+      .history-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 14px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      .history-game {
+        font-weight: 700;
+        font-size: 0.92rem;
+        display: block;
+        margin-bottom: 2px;
+      }
+
+      .history-meta {
+        font-size: 0.76rem;
+        color: var(--muted);
+      }
+
+      .history-right {
+        text-align: right;
+        flex-shrink: 0;
+      }
+
+      .history-points {
+        display: inline-block;
+        font-weight: 800;
+        font-size: 0.84rem;
+        color: #4ade80;
+        background: rgba(34, 197, 94, 0.12);
+        border: 1px solid rgba(34, 197, 94, 0.3);
+        padding: 3px 9px;
+        border-radius: 999px;
+      }
+
+      .history-date {
+        display: block;
+        font-size: 0.68rem;
+        color: var(--muted);
+        margin-top: 3px;
+      }
+
+      .empty-history {
+        text-align: center;
+        padding: 20px 12px;
+        color: var(--muted);
+        font-size: 0.86rem;
+        border: 1px dashed rgba(148, 163, 184, 0.25);
+        border-radius: 12px;
+      }
+
+      /* --- TOAST XABARNOMA --- */
+      .score-toast {
+        position: fixed;
+        top: 66px;
+        right: 16px;
+        background: rgba(15, 23, 42, 0.96);
+        border: 1px solid rgba(34, 197, 94, 0.5);
+        color: #ecfdf5;
+        padding: 12px 16px;
+        border-radius: 14px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+        z-index: 3000;
+        font-size: 0.85rem;
+        display: none;
+        align-items: center;
+        gap: 10px;
       }
 
       /* --- FOOTER --- */
@@ -407,7 +666,7 @@
       }
 
       .footer-nav {
-        max-width: 300px;
+        max-width: 420px;
         margin: 0 auto;
         display: flex;
         justify-content: space-around;
@@ -459,6 +718,7 @@
         z-index: 1000;
         backdrop-filter: blur(6px);
         padding: 16px;
+        overflow-y: auto;
       }
 
       .modal-content {
@@ -466,7 +726,7 @@
         padding: 24px;
         border-radius: 20px;
         width: 100%;
-        max-width: 440px;
+        max-width: 480px;
         color: white;
         position: relative;
         border: 1px solid var(--border);
@@ -480,6 +740,22 @@
         font-size: 26px;
         cursor: pointer;
         color: var(--muted);
+      }
+
+      .modal-head-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 14px;
+        padding-right: 22px;
+        flex-wrap: wrap;
+        text-align: left;
+      }
+
+      .modal-head-row h2 {
+        margin: 0;
+        font-size: 1.2rem;
       }
 
       .modal-logo {
@@ -568,41 +844,6 @@
         stroke-linejoin: round;
       }
 
-      /* --- BANK KARTA DIZAYNI --- */
-      .credit-card {
-        background: linear-gradient(135deg, #1e293b, #0f172a);
-        border: 1px solid rgba(249, 115, 22, 0.4);
-        border-radius: 16px;
-        padding: 20px;
-        margin: 16px 0;
-        text-align: left;
-        box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-        cursor: pointer;
-        transition: border-color 0.2s;
-      }
-      .credit-card:hover {
-        border-color: var(--primary);
-      }
-
-      .card-icon-svg {
-        width: 32px;
-        height: 32px;
-        stroke: var(--primary);
-        fill: none;
-        stroke-width: 2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        margin-bottom: 12px;
-      }
-      .card-number {
-        font-family: 'Space Mono', monospace;
-        font-size: 1.25rem;
-        letter-spacing: 0.12em;
-        color: #ffedd5;
-        margin-bottom: 8px;
-        font-weight: bold;
-      }
-
       /* --- O'YIN MODALI --- */
       .game-modal-overlay {
         position: fixed;
@@ -663,142 +904,163 @@
       }
 
       @media (max-width: 768px) {
-        .hero {
-          grid-template-columns: 1fr;
-          gap: 14px;
-        }
         .games-grid {
           grid-template-columns: repeat(2, 1fr);
           gap: 12px;
         }
         .container {
-          padding: 12px 10px 30px;
+          padding: 12px 10px 72px;
         }
       }
     </style>
   </head>
   <body>
-    <!-- Header -->
-    <header class="topbar">
-      <div class="brand"><span class="dot"></span> azadbei.dev</div>
-      <div class="badge">Azadbei</div>
-    </header>
+    <!-- SAYTGA KIRISH EKRANI (AUTH GATE) -->
+    <div id="authGate" class="auth-gate">
+      <div class="auth-gate-card">
+        <div class="gate-brand"><span class="dot"></span> azadbei.dev</div>
+        <p class="gate-subtitle">
+          Saytdan foydalanish uchun profilingizga kiring. Agar profilingiz bo'lmasa, yangi profil oching.
+        </p>
 
-    <div class="container">
-      <section class="hero">
-        <div class="hero-card">
-          <div>
-            <div class="hero-top">
-              <div class="hero-avatar">
-                <svg viewBox="0 0 24 24">
-                  <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-                  <line x1="8" y1="21" x2="16" y2="21"></line>
-                  <line x1="12" y1="17" x2="12" y2="21"></line>
-                </svg>
-              </div>
-              <div class="hero-title-group">
-                <h1>My Portfolio</h1>
-                <span>Web Developer</span>
-              </div>
+        <div class="gate-tabs">
+          <button type="button" class="gate-tab active" id="gateLoginTab" onclick="switchGateTab('login')">Profilga kirish</button>
+          <button type="button" class="gate-tab" id="gateRegisterTab" onclick="switchGateTab('register')">Yangi profil ochish</button>
+        </div>
+
+        <form id="gateLoginForm" class="gate-form">
+          <div class="gate-field">
+            <label for="gateLoginName">Profil nomi</label>
+            <input type="text" id="gateLoginName" class="gate-input" placeholder="Masalan: Azadbei" maxlength="28" required />
+          </div>
+          <div class="gate-field">
+            <label for="gateLoginPassword">Parol</label>
+            <input type="password" id="gateLoginPassword" class="gate-input" placeholder="Parolingizni kiriting" required />
+          </div>
+          <div class="gate-error" id="gateLoginError"></div>
+          <button type="submit" class="gate-submit">Kirish va saytni ochish</button>
+        </form>
+
+        <form id="gateRegisterForm" class="gate-form" style="display:none;">
+          <div class="gate-field">
+            <label for="gateRegName">Yangi profil nomi</label>
+            <input type="text" id="gateRegName" class="gate-input" placeholder="Ismingiz yoki nickname" maxlength="28" required />
+          </div>
+          <div class="gate-field">
+            <label for="gateRegPassword">Parol o'rnating (kamida 4 belgi)</label>
+            <input type="password" id="gateRegPassword" class="gate-input" placeholder="Parol yarating" minlength="4" required />
+          </div>
+          <div class="gate-field">
+            <label>Profil rangi</label>
+            <div class="gate-colors" id="gateColorPicker">
+              <button type="button" class="gate-swatch selected" data-color="#f97316" style="background:#f97316;"></button>
+              <button type="button" class="gate-swatch" data-color="#3b82f6" style="background:#3b82f6;"></button>
+              <button type="button" class="gate-swatch" data-color="#10b981" style="background:#10b981;"></button>
+              <button type="button" class="gate-swatch" data-color="#a855f7" style="background:#a855f7;"></button>
+              <button type="button" class="gate-swatch" data-color="#ec4899" style="background:#ec4899;"></button>
             </div>
-            <p class="hero-desc">
-              "Shaxsiy o'yinlar portfolio sahifamga xush kelibsiz. Eng qiziqarli loyihalarimni kashf eting!"
-            </p>
+          </div>
+          <div class="gate-error" id="gateRegError"></div>
+          <button type="submit" class="gate-submit">Profil ochish va kirish</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ASOSIY SAYT -->
+    <div id="appShell" class="app-shell locked">
+      <div id="scoreToast" class="score-toast"></div>
+
+      <!-- Header -->
+      <header class="topbar">
+        <div class="brand"><span class="dot"></span> azadbei.dev</div>
+        <div class="topbar-right">
+          <a href="profile.html" class="active-user-pill" title="Profil sahifasi">
+            <span class="user-dot" id="headerUserDot"></span>
+            <span id="headerUserName">Profil</span>
+            <span class="user-score-chip" id="headerUserScore">0 ball</span>
+          </a>
+        </div>
+      </header>
+
+      <div class="container">
+        <section class="hero-card">
+          <div class="hero-top">
+            <div class="hero-avatar" id="heroPlayerAvatar">A</div>
+            <div class="hero-title-group">
+              <h1 id="heroPlayerNick">O'yinchi</h1>
+              <span id="heroPlayerLevel">Level 1</span>
+            </div>
           </div>
           <div class="mini-stats">
             <div class="mini-stat">
-              <strong>3+</strong>
-              <span>O'yinlar</span>
+              <strong id="heroUserScore">0</strong>
+              <span>Mening ballim</span>
+            </div>
+            <div class="mini-stat">
+              <strong id="heroGamesCount">0</strong>
+              <span>O'ynalgan</span>
             </div>
             <a href="profile.html" class="portfolio-link-card">
               <strong>Profil ↗</strong>
-              <span>Ma'lumotlarim</span>
+              <span>Hisobim</span>
             </a>
           </div>
+        </section>
+
+        <div class="games-header" id="games">
+          <h2>Mening o'yinlarim</h2>
         </div>
 
-        <div class="spotlight-card">
-          <div class="spotlight-header">
-            <span class="spotlight-tag">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-              Tavsiya etilgan
-            </span>
-            <span style="font-size: 0.75rem; color: var(--muted);">Top o'yin</span>
-          </div>
-          <div class="spotlight-body">
-            <div class="spotlight-img">
-              <img src="./MemoFruitLogo.jpg" alt="MemoFruit" onerror="this.src='https://via.placeholder.com/70'" />
-            </div>
-            <div class="spotlight-info">
-              <h3>MemoFruit</h3>
-              <p>Klassik va qiziqarli xotira o'yini.</p>
-            </div>
-          </div>
-          <button class="spotlight-btn" onclick="openModal(0)">
-            <svg class="btn-icon-svg" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-            O'ynash
+        <section class="games-grid" id="gameList"></section>
+      </div>
+
+      <!-- FOOTER NAVIGATSIYA -->
+      <footer>
+        <nav class="footer-nav">
+          <a href="#" class="nav-item active">
+            <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <span>Home</span>
+          </a>
+          <button type="button" class="nav-item" onclick="openTopModal()">
+            <svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
+            <span>Top reyting</span>
           </button>
-        </div>
-      </section>
-
-      <div class="games-header" id="games">
-        <h2>Mening o'yinlarim</h2>
-      </div>
-
-      <section class="games-grid" id="gameList"></section>
-
-      
+          <button type="button" class="nav-item" onclick="openHistoryModal()">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            <span>O'yin tarixi</span>
+          </button>
+          <a href="profile.html" class="nav-item">
+            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            <span>Profile</span>
+          </a>
+        </nav>
+      </footer>
     </div>
 
-    <footer>
-      <nav class="footer-nav">
-        <a href="#" class="nav-item active">
-          <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-          <span>Home</span>
-        </a>
-        <button class="nav-item" onclick="openCardModal()">
-          <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
-          <span>Card</span>
-        </button>
-        <a href="profile.html" class="nav-item">
-          <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-          <span>Profile</span>
-        </a>
-      </nav>
-    </footer>
-
-    <div id="cardModal" class="modal-overlay" onclick="closeCardModalOnOutside(event, 'cardModal')">
+    <!-- TOP REYTING MODALI -->
+    <div id="topModal" class="modal-overlay" onclick="closeModalOnOutside(event, 'topModal')">
       <div class="modal-content">
-        <span class="close-btn" onclick="closeCardModal()">&times;</span>
-        <h2 class="modal-title" onclick="copyCardNumber()" title="Bosib nusxalash">
-          <svg style="display:inline-block; vertical-align:middle; width:22px; height:22px; stroke:var(--primary); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; margin-right:6px;" viewBox="0 0 24 24">
-            <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
-            <line x1="1" y1="10" x2="23" y2="10"></line>
-          </svg>
-          Mening Karta Raqamim
-        </h2>
-        
-        <div class="credit-card" onclick="copyCardNumber()" title="Bosib nusxalash">
-          <svg class="card-icon-svg" viewBox="0 0 24 24">
-            <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
-            <line x1="1" y1="10" x2="23" y2="10"></line>
-          </svg>
-          
-          <div style="font-size: 0.75rem; color: var(--muted); margin-bottom: 4px;">HUMO</div>
-          <div class="card-number">9860 0101 2799 1684</div>
+        <span class="close-btn" onclick="closeTopModal()">&times;</span>
+        <div class="modal-head-row">
+          <h2>Top reyting (1–10)</h2>
+          <span class="my-rank-pill" id="topModalRankPill">Siz 1 - o'rindasiz</span>
         </div>
-
-        <button class="launch-btn" onclick="copyCardNumber()">
-          <svg class="btn-icon-svg" viewBox="0 0 24 24">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-          </svg>
-          Nusxalash
-        </button>
+        <div class="leaderboard-list" id="topModalList"></div>
       </div>
     </div>
 
-    <div id="gameModal" class="modal-overlay" onclick="closeCardModalOnOutside(event, 'gameModal')">
+    <!-- O'YIN TARIXI MODALI -->
+    <div id="historyModal" class="modal-overlay" onclick="closeModalOnOutside(event, 'historyModal')">
+      <div class="modal-content">
+        <span class="close-btn" onclick="closeHistoryModal()">&times;</span>
+        <div class="modal-head-row">
+          <h2 id="historyModalTitle">O'yin tarixi</h2>
+        </div>
+        <div class="history-list" id="historyModalList"></div>
+      </div>
+    </div>
+
+    <div id="gameModal" class="modal-overlay" onclick="closeModalOnOutside(event, 'gameModal')">
       <div class="modal-content">
         <span class="close-btn" onclick="closeModal()">&times;</span>
         <div class="modal-logo" id="modalIconContainer">
@@ -831,7 +1093,7 @@
       </div>
     </div>
 
-    <div id="gamePlayModal" class="game-modal-overlay" onclick="closeCardModalOnOutside(event, 'gamePlayModal')">
+    <div id="gamePlayModal" class="game-modal-overlay" onclick="closeModalOnOutside(event, 'gamePlayModal')">
       <div class="game-modal-content">
         <div class="game-modal-header">
           <h3 class="game-modal-title" id="gameModalTitle">O'yin</h3>
@@ -846,7 +1108,7 @@
         {
           title: 'MemoFruit',
           url: 'memofruit.html',
-          description: 'Klassik ilon va xotira oʻyini.',
+          description: 'Klassik va qiziqarli mevalar xotira oʻyini.',
           icon: './MemoFruitLogo.jpg',
           date: '10.05.2026'
         },
@@ -869,39 +1131,248 @@
       const gameList = document.getElementById('gameList');
       let activeGameUrl = '';
       let activeGameTitle = '';
+      let gateSelectedColor = '#f97316';
+
+      function switchGateTab(mode) {
+        const loginForm = document.getElementById('gateLoginForm');
+        const regForm = document.getElementById('gateRegisterForm');
+        const loginTab = document.getElementById('gateLoginTab');
+        const regTab = document.getElementById('gateRegisterTab');
+        document.getElementById('gateLoginError').textContent = '';
+        document.getElementById('gateRegError').textContent = '';
+
+        if (mode === 'login') {
+          loginForm.style.display = 'flex';
+          regForm.style.display = 'none';
+          loginTab.classList.add('active');
+          regTab.classList.remove('active');
+        } else {
+          loginForm.style.display = 'none';
+          regForm.style.display = 'flex';
+          loginTab.classList.remove('active');
+          regTab.classList.add('active');
+        }
+      }
+
+      function checkAuthAndBoot() {
+        const authed = getAuthenticatedProfile();
+        const gate = document.getElementById('authGate');
+        const shell = document.getElementById('appShell');
+
+        if (!authed) {
+          gate.classList.remove('hidden');
+          shell.classList.add('locked');
+          if (getProfiles().length === 0) {
+            switchGateTab('register');
+          }
+          return;
+        }
+
+        gate.classList.add('hidden');
+        shell.classList.remove('locked');
+        renderProfileSummary();
+        renderGames();
+      }
+
+      document.getElementById('gateColorPicker').addEventListener('click', (e) => {
+        const btn = e.target.closest('.gate-swatch');
+        if (!btn) return;
+        document.querySelectorAll('.gate-swatch').forEach(el => el.classList.remove('selected'));
+        btn.classList.add('selected');
+        gateSelectedColor = btn.dataset.color;
+      });
+
+      document.getElementById('gateLoginForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('gateLoginName').value;
+        const pass = document.getElementById('gateLoginPassword').value;
+        const res = loginWithCredentials(name, pass);
+        if (!res.ok) {
+          document.getElementById('gateLoginError').textContent = res.error;
+          return;
+        }
+        document.getElementById('gateLoginPassword').value = '';
+        checkAuthAndBoot();
+      });
+
+      document.getElementById('gateRegisterForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('gateRegName').value;
+        const pass = document.getElementById('gateRegPassword').value;
+        const res = createProfile(name, pass, gateSelectedColor);
+        if (!res.ok) {
+          document.getElementById('gateRegError').textContent = res.error;
+          return;
+        }
+        document.getElementById('gateRegName').value = '';
+        document.getElementById('gateRegPassword').value = '';
+        checkAuthAndBoot();
+      });
+
+      function formatPlayedDate(isoStr) {
+        try {
+          const d = new Date(isoStr);
+          return d.toLocaleString('uz-UZ', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function renderProfileSummary() {
+        const profile = getAuthenticatedProfile();
+        if (!profile) return;
+
+        const color = profile.avatarColor || '#f97316';
+        const lvl = getLevelInfo(profile.totalScore || 0);
+
+        document.getElementById('headerUserName').textContent = profile.name;
+        document.getElementById('headerUserScore').textContent = `${profile.totalScore.toLocaleString()} ball`;
+        document.getElementById('headerUserDot').style.background = color;
+
+        const heroAvatar = document.getElementById('heroPlayerAvatar');
+        heroAvatar.textContent = (profile.name || 'O').charAt(0).toUpperCase();
+        heroAvatar.style.background = color;
+        document.getElementById('heroPlayerNick').textContent = profile.name;
+        document.getElementById('heroPlayerLevel').textContent = `Level ${lvl.level}`;
+
+        document.getElementById('heroUserScore').textContent = profile.totalScore.toLocaleString();
+        document.getElementById('heroGamesCount').textContent = profile.gamesPlayed;
+      }
 
       function renderGames() {
+        const profile = getAuthenticatedProfile();
+        if (!profile) return;
+        const bestScores = profile.bestScores || {};
         gameList.innerHTML = defaultGames
-          .map(
-            (game, index) => `
+          .map((game, index) => {
+            const best = bestScores[game.title] || 0;
+            return `
               <article class="game-card" onclick="openModal(${index})">
-                <div class="game-icon">
-                  <img src="${game.icon}" alt="${game.title}" onerror="this.src='https://via.placeholder.com/40'" />
+                <div>
+                  <div class="game-card-top">
+                    <div class="game-icon">
+                      <img src="${game.icon}" alt="${game.title}" onerror="this.src='https://via.placeholder.com/40'" />
+                    </div>
+                    <span class="best-score-badge">Rekord: ${best} ball</span>
+                  </div>
+                  <h3>${game.title}</h3>
+                  <p>${game.description}</p>
                 </div>
-                <h3>${game.title}</h3>
-                <p>${game.description}</p>
                 <div class="tag-row">
                   <span class="tag">HTML</span>
                   <span class="tag">CSS</span>
                   <span class="tag">JS</span>
                 </div>
               </article>
-            `
-          )
+            `;
+          })
           .join('');
       }
 
-      // Render backend serveridan umumiy jonli tashriflar sonini olish
-      async function initLiveCounter() {
-  try {
-    const response = await fetch('https://azadbei.onrender.com/api/visit');
+      function renderTopModalContent() {
+        const { top10, myRank } = getLeaderboardData();
+        const pill = document.getElementById('topModalRankPill');
+        const listEl = document.getElementById('topModalList');
 
-          const data = await response.json();
-          document.getElementById('visitCount').textContent = data.visits.toLocaleString();
-        } catch (error) {
-          document.getElementById('visitCount').textContent = "1,240";
+        pill.textContent = myRank ? `Siz ${myRank} - o'rindasiz` : "O'rningiz aniqlanmoqda";
+
+        if (top10.length === 0) {
+          listEl.innerHTML = `<div class="empty-history">Reytingda hali ishtirokchilar yo'q.</div>`;
+          return;
         }
+
+        listEl.innerHTML = top10.map(item => {
+          const rankClass = item.rank === 1 ? 'top1' : item.rank === 2 ? 'top2' : item.rank === 3 ? 'top3' : '';
+          return `
+            <div class="lb-row ${item.isCurrentUser ? 'me' : ''}">
+              <div class="lb-left">
+                <div class="lb-rank ${rankClass}">${item.rank}</div>
+                <div class="lb-avatar" style="background:${item.avatarColor}">${(item.name || 'U').charAt(0).toUpperCase()}</div>
+                <div style="min-width:0;">
+                  <div class="lb-name">${item.name} ${item.isCurrentUser ? '(Siz)' : ''}</div>
+                  <div class="lb-games">Level ${item.level} · ${item.gamesPlayed} ta o'yin</div>
+                </div>
+              </div>
+              <div class="lb-score">${item.totalScore.toLocaleString()} ball</div>
+            </div>
+          `;
+        }).join('');
       }
+
+      function renderHistoryModalContent() {
+        const profile = getAuthenticatedProfile();
+        if (!profile) return;
+        document.getElementById('historyModalTitle').textContent = `${profile.name} — O'yin tarixi`;
+        const listEl = document.getElementById('historyModalList');
+        const history = profile.history || [];
+
+        if (history.length === 0) {
+          listEl.innerHTML = `<div class="empty-history">Hozircha o'yinlar tarixi bo'sh.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = history.map(item => `
+          <div class="history-item">
+            <div>
+              <span class="history-game">${item.game}</span>
+              <span class="history-meta">${item.details || "Yakunlangan o'yin"}</span>
+            </div>
+            <div class="history-right">
+              <span class="history-points">+${item.points} ball</span>
+              <span class="history-date">${formatPlayedDate(item.playedAt)}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function openTopModal() {
+        renderTopModalContent();
+        document.getElementById('topModal').style.display = 'flex';
+      }
+
+      function closeTopModal() {
+        document.getElementById('topModal').style.display = 'none';
+      }
+
+      function openHistoryModal() {
+        renderHistoryModalContent();
+        document.getElementById('historyModal').style.display = 'flex';
+      }
+
+      function closeHistoryModal() {
+        document.getElementById('historyModal').style.display = 'none';
+      }
+
+      function showScoreToast(text) {
+        const toast = document.getElementById('scoreToast');
+        toast.textContent = text;
+        toast.style.display = 'flex';
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => {
+          toast.style.display = 'none';
+        }, 3500);
+      }
+
+      window.addEventListener('message', (event) => {
+        const data = event.data;
+        if (!data || data.type !== 'GAME_FINISHED') return;
+        const result = recordGameResult({
+          game: data.game,
+          points: data.points,
+          details: data.details
+        });
+        if (result) {
+          renderProfileSummary();
+          renderGames();
+          showScoreToast(`+${result.entry.points} ball (${data.game}) — ${result.profile.name}`);
+        }
+      });
 
       function openModal(index) {
         const game = defaultGames[index];
@@ -932,32 +1403,25 @@
       function closeGamePlayModal() {
         document.getElementById('gamePlayModal').style.display = 'none';
         document.getElementById('gameIframe').src = '';
+        renderProfileSummary();
+        renderGames();
       }
 
-      function openCardModal() {
-        document.getElementById('cardModal').style.display = 'flex';
-      }
-
-      function closeCardModal() {
-        document.getElementById('cardModal').style.display = 'none';
-      }
-
-      function closeCardModalOnOutside(event, modalId) {
+      function closeModalOnOutside(event, modalId) {
         if (event.target.id === modalId) {
-          if (modalId === 'cardModal') closeCardModal();
           if (modalId === 'gameModal') closeModal();
           if (modalId === 'gamePlayModal') closeGamePlayModal();
+          if (modalId === 'topModal') closeTopModal();
+          if (modalId === 'historyModal') closeHistoryModal();
         }
       }
 
-      function copyCardNumber() {
-        const cardNumber = "9860010127991684";
-        navigator.clipboard.writeText(cardNumber).then(() => {
-          alert("Karta raqami nusxalandi!");
-        });
-      }
-
       function launchGameFromModal() {
+        const profile = getAuthenticatedProfile();
+        if (!profile) {
+          checkAuthAndBoot();
+          return;
+        }
         if (!activeGameUrl) {
           alert("Iltimos, o'yin havolasini kiriting!");
           return;
@@ -966,15 +1430,18 @@
         
         const gamePlayModal = document.getElementById('gamePlayModal');
         const gameIframe = document.getElementById('gameIframe');
-        document.getElementById('gameModalTitle').textContent = activeGameTitle;
+        document.getElementById('gameModalTitle').textContent = `${activeGameTitle} · ${profile.name}`;
         gameIframe.src = activeGameUrl;
         gamePlayModal.style.display = 'flex';
       }
 
       document.getElementById('launchBtn').addEventListener('click', launchGameFromModal);
 
-      renderGames();
-      initLiveCounter();
+      window.addEventListener('storage', () => {
+        checkAuthAndBoot();
+      });
+
+      checkAuthAndBoot();
     </script>
   </body>
 </html>
