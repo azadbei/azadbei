@@ -248,6 +248,7 @@
     let timerInterval = null;
     let timeLimit = 1500;
     let timeRemaining = 1500;
+    let resultReported = false;
 
     const orb = document.getElementById('orb');
     const ruleText = document.getElementById('ruleText');
@@ -259,6 +260,7 @@
     const startBtn = document.getElementById('startBtn');
 
     function startGame() {
+      resultReported = false;
       score = 0;
       lives = 3;
       timeLimit = 1500;
@@ -342,6 +344,8 @@
     }
 
     function reportRangResult(points, details) {
+      if (resultReported) return;
+      resultReported = true;
       const payload = {
         type: 'GAME_FINISHED',
         game: 'Rangli Topishmoq',
