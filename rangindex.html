@@ -1,374 +1,322 @@
-<!DOCTYPE html>
-<html lang="uz">
-<head>
-  <script src="storage.js?v=12"></script>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Impulse Rule Breaker</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: manipulation;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+// Shared Single-Session Profile, Auth Gate, Password Protection, Score, Level & Game History Manager
+const STORAGE_KEYS = {
+  PROFILES: 'azadbei_game_profiles_v3',
+  ACTIVE_ID: 'azadbei_active_profile_id_v3',
+  UNLOCKED_IDS: 'azadbei_unlocked_profile_ids_v3'
+};
+
+function hashPassword(password) {
+  const str = String(password || '');
+  let h1 = 0x811c9dc5;
+  let h2 = 0x01000193;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str.charCodeAt(i);
+    h1 ^= ch;
+    h1 = Math.imul(h1, 0x01000193);
+    h2 ^= ch + i;
+    h2 = Math.imul(h2, 0x85ebca6b);
+  }
+  return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
+}
+
+function getLevelInfo(totalScore) {
+  const score = Math.max(0, Number(totalScore) || 0);
+  const step = 200;
+  const level = Math.floor(score / step) + 1;
+  const currentLevelMin = (level - 1) * step;
+  const nextLevelMin = level * step;
+  const progress = Math.min(100, Math.round(((score - currentLevelMin) / step) * 100));
+  return {
+    level,
+    currentLevelMin,
+    nextLevelMin,
+    toNextLevel: nextLevelMin - score,
+    progress
+  };
+}
+
+function getProfiles() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.PROFILES);
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveProfiles(profiles) {
+  localStorage.setItem(STORAGE_KEYS.PROFILES, JSON.stringify(profiles));
+}
+
+function getUnlockedIds() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.UNLOCKED_IDS);
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function markProfileUnlocked(id) {
+  localStorage.setItem(STORAGE_KEYS.UNLOCKED_IDS, JSON.stringify([id]));
+}
+
+function lockProfileSession(id) {
+  const ids = new Set(getUnlockedIds());
+  if (id) {
+    ids.delete(id);
+  } else {
+    ids.clear();
+  }
+  localStorage.setItem(STORAGE_KEYS.UNLOCKED_IDS, JSON.stringify(Array.from(ids)));
+}
+
+function logoutSession() {
+  lockProfileSession();
+  localStorage.removeItem(STORAGE_KEYS.ACTIVE_ID);
+}
+
+function isProfileUnlocked(profile) {
+  if (!profile) return false;
+  if (!profile.passwordHash) return true;
+  return getUnlockedIds().includes(profile.id);
+}
+
+function getAuthenticatedProfile() {
+  const profiles = getProfiles();
+  if (profiles.length === 0) return null;
+  const activeId = localStorage.getItem(STORAGE_KEYS.ACTIVE_ID);
+  if (!activeId) return null;
+  const profile = profiles.find(p => p.id === activeId);
+  if (!profile) return null;
+  if (!isProfileUnlocked(profile)) return null;
+  return profile;
+}
+
+function getActiveProfile() {
+  return getAuthenticatedProfile();
+}
+
+function loginWithCredentials(name, password) {
+  const cleanName = String(name || '').trim().toLowerCase();
+  const pass = String(password || '');
+  if (!cleanName || !pass) {
+    return { ok: false, error: "Profil nomi va parolni kiriting." };
+  }
+
+  const profiles = getProfiles();
+  if (profiles.length === 0) {
+    return { ok: false, error: "Hali birorta profil ochilmagan. Avval 'Yangi profil ochish' bo'limidan ro'yxatdan o'ting." };
+  }
+
+  const matched = profiles.find(p => String(p.name || '').trim().toLowerCase() === cleanName);
+
+  if (!matched) {
+    return { ok: false, error: "Bunday profil nomi topilmadi. Yangi profil ochishingiz mumkin." };
+  }
+
+  if (matched.passwordHash && matched.passwordHash !== hashPassword(pass)) {
+    return { ok: false, error: "Parol noto'g'ri! Qayta urinib ko'ring." };
+  }
+
+  localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, matched.id);
+  markProfileUnlocked(matched.id);
+  return { ok: true, profile: matched };
+}
+
+function createProfile(name, password, avatarColor = '#f97316') {
+  const cleanName = String(name || '').trim();
+  const pass = String(password || '');
+  if (!cleanName) {
+    return { ok: false, error: "Profil nomini kiriting." };
+  }
+  if (pass.length < 4) {
+    return { ok: false, error: "Parol kamida 4 ta belgidan iborat bo'lishi kerak." };
+  }
+
+  const profiles = getProfiles();
+  const duplicate = profiles.some(p => String(p.name || '').trim().toLowerCase() === cleanName.toLowerCase());
+  if (duplicate) {
+    return { ok: false, error: "Bu nomli profil allaqachon mavjud. Boshqa nom tanlang yoki 'Profilga kirish' orqali kiring." };
+  }
+
+  const newProfile = {
+    id: 'user_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+    name: cleanName.slice(0, 28),
+    passwordHash: hashPassword(pass),
+    avatarColor: avatarColor || '#f97316',
+    createdAt: new Date().toISOString(),
+    totalScore: 0,
+    gamesPlayed: 0,
+    bestScores: {
+      'MemoFruit': 0,
+      'Rangli Topishmoq': 0,
+      '15 Puzzle': 0
+    },
+    history: []
+  };
+
+  profiles.push(newProfile);
+  saveProfiles(profiles);
+  localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, newProfile.id);
+  markProfileUnlocked(newProfile.id);
+  return { ok: true, profile: newProfile };
+}
+
+function updateActiveProfileSettings({ newName, newColor, currentPassword, newPassword }) {
+  const active = getAuthenticatedProfile();
+  if (!active) return { ok: false, error: "Sessiya topilmadi." };
+
+  const profiles = getProfiles();
+  const idx = profiles.findIndex(p => p.id === active.id);
+  if (idx === -1) return { ok: false, error: "Profil topilmadi." };
+
+  const target = profiles[idx];
+
+  if (newName !== undefined) {
+    const clean = String(newName || '').trim();
+    if (!clean) return { ok: false, error: "Profil nomi bo'sh bo'lmasligi kerak." };
+    const dup = profiles.some(p => p.id !== target.id && String(p.name || '').trim().toLowerCase() === clean.toLowerCase());
+    if (dup) return { ok: false, error: "Bu profil nomi band. Boshqa nom tanlang." };
+    target.name = clean.slice(0, 28);
+  }
+
+  if (newColor) {
+    target.avatarColor = newColor;
+  }
+
+  if (newPassword) {
+    if (target.passwordHash && target.passwordHash !== hashPassword(currentPassword)) {
+      return { ok: false, error: "Joriy parol noto'g'ri kiritildi." };
     }
-
-    body {
-      background: #0f172a;
-      color: #f8fafc;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
+    if (String(newPassword).length < 4) {
+      return { ok: false, error: "Yangi parol kamida 4 ta belgidan iborat bo'lishi kerak." };
     }
+    target.passwordHash = hashPassword(newPassword);
+  }
 
-    .app-container {
-      width: 100%;
-      max-width: 400px;
-      height: 90vh;
-      max-height: 750px;
-      background: #1e293b;
-      border-radius: 32px;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-      position: relative;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+  profiles[idx] = target;
+  saveProfiles(profiles);
+  return { ok: true, profile: target };
+}
+
+function deleteProfile(id, password) {
+  let profiles = getProfiles();
+  const target = profiles.find(p => p.id === id);
+  if (!target) {
+    return { ok: false, error: "Profil topilmadi." };
+  }
+
+  if (target.passwordHash && target.passwordHash !== hashPassword(password)) {
+    return { ok: false, error: "Profilni o'chirish uchun parolingizni to'g'ri kiriting." };
+  }
+
+  profiles = profiles.filter(p => p.id !== id);
+  saveProfiles(profiles);
+  lockProfileSession(id);
+  const currentId = localStorage.getItem(STORAGE_KEYS.ACTIVE_ID);
+  if (currentId === id) {
+    localStorage.removeItem(STORAGE_KEYS.ACTIVE_ID);
+  }
+  return { ok: true };
+}
+
+function recordGameResult({ game, points, details }) {
+  const active = getAuthenticatedProfile();
+  if (!active) return null;
+
+  const profiles = getProfiles();
+  const idx = profiles.findIndex(p => p.id === active.id);
+  if (idx === -1) return null;
+
+  const safePoints = Math.max(0, Math.round(Number(points) || 0));
+  const profile = profiles[idx];
+
+  const latest = (profile.history && profile.history[0]) || null;
+  if (
+    latest &&
+    latest.game === game &&
+    latest.points === safePoints &&
+    (latest.details || '') === (details || '') &&
+    latest.playedAt &&
+    (Date.now() - new Date(latest.playedAt).getTime()) < 3000
+  ) {
+    return { profile, entry: latest };
+  }
+
+  profile.totalScore = (profile.totalScore || 0) + safePoints;
+  profile.gamesPlayed = (profile.gamesPlayed || 0) + 1;
+  if (!profile.bestScores) profile.bestScores = {};
+  if (!profile.bestScores[game] || safePoints > profile.bestScores[game]) {
+    profile.bestScores[game] = safePoints;
+  }
+
+  const entry = {
+    id: 'hist_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+    game: game,
+    points: safePoints,
+    details: details || '',
+    playedAt: new Date().toISOString()
+  };
+
+  profile.history = [entry, ...(profile.history || [])].slice(0, 100);
+  profiles[idx] = profile;
+  saveProfiles(profiles);
+  return { profile, entry };
+}
+
+function clearActiveProfileHistory() {
+  const active = getAuthenticatedProfile();
+  if (!active) return;
+  const profiles = getProfiles();
+  const idx = profiles.findIndex(p => p.id === active.id);
+  if (idx === -1) return;
+  profiles[idx].history = [];
+  profiles[idx].totalScore = 0;
+  profiles[idx].gamesPlayed = 0;
+  profiles[idx].bestScores = {
+    'MemoFruit': 0,
+    'Rangli Topishmoq': 0,
+    '15 Puzzle': 0
+  };
+  saveProfiles(profiles);
+}
+
+function getLeaderboardData() {
+  const active = getAuthenticatedProfile();
+  const sorted = getProfiles()
+    .slice()
+    .sort((a, b) => {
+      const diff = (b.totalScore || 0) - (a.totalScore || 0);
+      if (diff !== 0) return diff;
+      return (b.gamesPlayed || 0) - (a.gamesPlayed || 0);
+    });
+
+  const top10 = sorted.slice(0, 10).map((p, i) => ({
+    rank: i + 1,
+    id: p.id,
+    name: p.name,
+    avatarColor: p.avatarColor || '#f97316',
+    totalScore: p.totalScore || 0,
+    gamesPlayed: p.gamesPlayed || 0,
+    level: getLevelInfo(p.totalScore || 0).level,
+    isCurrentUser: active ? p.id === active.id : false
+  }));
+
+  let myRank = null;
+  if (active) {
+    const foundIdx = sorted.findIndex(p => p.id === active.id);
+    if (foundIdx !== -1) {
+      myRank = foundIdx + 1;
     }
+  }
 
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .stat-badge {
-      background: rgba(255, 255, 255, 0.05);
-      padding: 8px 16px;
-      border-radius: 20px;
-      font-weight: 700;
-      font-size: 14px;
-    }
-
-    .lives {
-      color: #ef4444;
-      letter-spacing: 2px;
-    }
-
-    .timer-wrap {
-      width: 100%;
-      height: 6px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 6px;
-      overflow: hidden;
-      margin-top: 12px;
-    }
-
-    .timer-bar {
-      height: 100%;
-      width: 100%;
-      background: #38bdf8;
-      transition: width 0.05s linear;
-    }
-
-    .center-stage {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-    }
-
-    .rule-box {
-      font-size: 18px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      padding: 8px 16px;
-      border-radius: 12px;
-      background: rgba(56, 189, 248, 0.15);
-      color: #38bdf8;
-      text-align: center;
-      transition: all 0.2s ease;
-    }
-
-    .rule-reverse {
-      background: rgba(239, 68, 68, 0.2);
-      color: #ef4444;
-      border: 1px solid #ef4444;
-      animation: pulse 0.8s infinite alternate;
-    }
-
-    @keyframes pulse {
-      from { transform: scale(1); }
-      to { transform: scale(1.05); }
-    }
-
-    .orb {
-      width: 140px;
-      height: 140px;
-      border-radius: 50%;
-      box-shadow: 0 0 35px rgba(255, 255, 255, 0.15);
-      transition: transform 0.15s ease, background-color 0.2s ease;
-    }
-
-    .orb:active {
-      transform: scale(0.96);
-    }
-
-    .action-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      width: 100%;
-    }
-
-    .btn-color {
-      height: 70px;
-      border-radius: 20px;
-      border: none;
-      font-weight: 700;
-      font-size: 16px;
-      color: #fff;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.1s ease, filter 0.2s ease;
-    }
-
-    .btn-color:active {
-      transform: scale(0.94);
-      filter: brightness(1.2);
-    }
-
-    .btn-red { background: #ef4444; }
-    .btn-blue { background: #3b82f6; }
-    .btn-green { background: #10b981; }
-    .btn-yellow { background: #f59e0b; }
-
-    .modal {
-      position: absolute;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.95);
-      backdrop-filter: blur(8px);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      padding: 30px;
-      text-align: center;
-      z-index: 10;
-    }
-
-    .modal h1 {
-      font-size: 28px;
-      margin-bottom: 12px;
-    }
-
-    .modal p {
-      font-size: 14px;
-      color: #94a3b8;
-      line-height: 1.5;
-      margin-bottom: 24px;
-    }
-
-    .btn-start {
-      background: #38bdf8;
-      color: #0f172a;
-      font-weight: 800;
-      font-size: 16px;
-      padding: 16px 36px;
-      border-radius: 50px;
-      border: none;
-      cursor: pointer;
-      width: 100%;
-      box-shadow: 0 10px 20px -5px rgba(56, 189, 248, 0.4);
-    }
-
-    .hidden {
-      display: none;
-    }
-  </style>
-</head>
-<body>
-
-  <div class="app-container">
-    <div>
-      <div class="top-bar">
-        <div class="stat-badge">BALL: <span id="score">0</span></div>
-        <div class="stat-badge lives" id="lives">❤️❤️❤️</div>
-      </div>
-      <div class="timer-wrap">
-        <div class="timer-bar" id="timerBar"></div>
-      </div>
-    </div>
-
-    <div class="center-stage">
-      <div class="rule-box" id="ruleText">MOSINI BOS!</div>
-      <div class="orb" id="orb"></div>
-    </div>
-
-    <div class="action-grid">
-      <button class="btn-color btn-red" onclick="handleTap('red')">Qizil</button>
-      <button class="btn-color btn-blue" onclick="handleTap('blue')">Ko‘k</button>
-      <button class="btn-color btn-green" onclick="handleTap('green')">Yashil</button>
-      <button class="btn-color btn-yellow" onclick="handleTap('yellow')">Sariq</button>
-    </div>
-
-    <div class="modal" id="modal">
-      <h1 id="modalTitle">IMPULSE</h1>
-      <p id="modalDesc">
-        <strong>Oddiy qoida:</strong> Doira rangiga mos tugmani bosing.<br><br>
-        <strong>Qoidabuzar:</strong> Agar qizil ogohlantirish chiqsa, doiraning rangidan <em>boshqa</em> ixtiyoriy rangni bosing!
-      </p>
-      <button class="btn-start" id="startBtn" onclick="startGame()">BOSHLASH</button>
-    </div>
-  </div>
-
-  <script>
-    const COLORS = [
-      { id: 'red', hex: '#ef4444' },
-      { id: 'blue', hex: '#3b82f6' },
-      { id: 'green', hex: '#10b981' },
-      { id: 'yellow', hex: '#f59e0b' }
-    ];
-
-    let score = 0;
-    let lives = 3;
-    let currentColor = null;
-    let isReversed = false;
-    let timerInterval = null;
-    let timeLimit = 1500;
-    let timeRemaining = 1500;
-    let resultReported = false;
-
-    const orb = document.getElementById('orb');
-    const ruleText = document.getElementById('ruleText');
-    const scoreDisplay = document.getElementById('score');
-    const livesDisplay = document.getElementById('lives');
-    const timerBar = document.getElementById('timerBar');
-    const modal = document.getElementById('modal');
-    const modalTitle = document.getElementById('modalTitle');
-    const startBtn = document.getElementById('startBtn');
-
-    function startGame() {
-      resultReported = false;
-      score = 0;
-      lives = 3;
-      timeLimit = 1500;
-      updateHeader();
-      modal.classList.add('hidden');
-      nextRound();
-    }
-
-    function updateHeader() {
-      scoreDisplay.textContent = score;
-      livesDisplay.textContent = '❤️'.repeat(lives);
-    }
-
-    function nextRound() {
-      clearInterval(timerInterval);
-      timeRemaining = Math.max(700, 1500 - (score * 25));
-
-      isReversed = Math.random() < 0.35 && score >= 3;
-      currentColor = COLORS[Math.floor(Math.random() * COLORS.length)];
-
-      orb.style.backgroundColor = currentColor.hex;
-
-      if (isReversed) {
-        ruleText.textContent = "BOSHQASINI BOS! ⚡";
-        ruleText.classList.add('rule-reverse');
-      } else {
-        ruleText.textContent = "MOSINI BOS";
-        ruleText.classList.remove('rule-reverse');
-      }
-
-      startTimer();
-    }
-
-    function startTimer() {
-      const startTime = Date.now();
-      const initialLimit = timeRemaining;
-
-      timerInterval = setInterval(() => {
-        const elapsed = Date.now() - startTime;
-        const left = initialLimit - elapsed;
-        const percent = Math.max(0, (left / initialLimit) * 100);
-        timerBar.style.width = percent + '%';
-
-        if (left <= 0) {
-          clearInterval(timerInterval);
-          penalize();
-        }
-      }, 20);
-    }
-
-    function handleTap(colorId) {
-      clearInterval(timerInterval);
-
-      let isCorrect = false;
-      if (!isReversed) {
-        isCorrect = (colorId === currentColor.id);
-      } else {
-        isCorrect = (colorId !== currentColor.id);
-      }
-
-      if (isCorrect) {
-        score++;
-        updateHeader();
-        nextRound();
-      } else {
-        penalize();
-      }
-    }
-
-    function penalize() {
-      lives--;
-      updateHeader();
-      
-      if (navigator.vibrate) navigator.vibrate(200);
-
-      if (lives <= 0) {
-        gameOver();
-      } else {
-        nextRound();
-      }
-    }
-
-    function reportRangResult(points, details) {
-      if (resultReported) return;
-      resultReported = true;
-      const payload = {
-        type: 'GAME_FINISHED',
-        game: 'Rangli Topishmoq',
-        points: points,
-        details: details
-      };
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage(payload, '*');
-      }
-      if (typeof recordGameResult === 'function') {
-        recordGameResult(payload);
-      }
-    }
-
-    function gameOver() {
-      clearInterval(timerInterval);
-      const earnedPoints = score * 10;
-      reportRangResult(earnedPoints, `${score} ta to'g'ri javob`);
-      modalTitle.textContent = "O‘YIN TUGADI!";
-      document.getElementById('modalDesc').innerHTML = `To‘g‘ri javoblar: <strong>${score}</strong><br>Qo‘shilgan ball: <strong style="color:#4ade80;">+${earnedPoints}</strong><br>Yana urinib ko‘rasizmi?`;
-      startBtn.textContent = "QAYTA BOSHLASH";
-      modal.classList.remove('hidden');
-    }
-  </script>
-</body>
-</html>
+  return {
+    top10,
+    myRank,
+    totalUsers: sorted.length,
+    isInTop10: myRank !== null && myRank <= 10
+  };
+}
