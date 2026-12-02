@@ -1,8 +1,11 @@
-// Shared Single-Session Profile, Auth Gate, Password Protection, Score, Level & Game History Manager
+// Shared Single-Session Profile, Auth Gate, Password Protection, Score, Level, History & Firebase Global Leaderboard Manager
+const FIREBASE_DB_URL = 'https://azadbei-games-default-rtdb.europe-west1.firebasedatabase.app';
+
 const STORAGE_KEYS = {
   PROFILES: 'azadbei_game_profiles_v3',
   ACTIVE_ID: 'azadbei_active_profile_id_v3',
-  UNLOCKED_IDS: 'azadbei_unlocked_profile_ids_v3'
+  UNLOCKED_IDS: 'azadbei_unlocked_profile_ids_v3',
+  CLOUD_CACHE: 'azadbei_cloud_leaderboard_cache_v1'
 };
 
 function hashPassword(password) {
@@ -99,6 +102,54 @@ function getActiveProfile() {
   return getAuthenticatedProfile();
 }
 
+// --- FIREBASE CLOUD LEADERBOARD SYNC ---
+function buildPublicPlayerPayload(profile) {
+  const totalScore = Math.max(0, Number(profile.totalScore) || 0);
+  return {
+    id: profile.id,
+    name: String(profile.name || 'Player').slice(0, 28),
+    avatarColor: profile.avatarColor || '#f97316',
+    totalScore: totalScore,
+    gamesPlayed: Math.max(0, Number(profile.gamesPlayed) || 0),
+    level: getLevelInfo(totalScore).level,
+    updatedAt: new Date().toISOString()
+  };
+}
+
+async function syncProfileToCloud(profile) {
+  if (!profile || !profile.id || !FIREBASE_DB_URL) return false;
+  try {
+    const payload = buildPublicPlayerPayload(profile);
+    const res = await fetch(`${FIREBASE_DB_URL}/leaderboard/${encodeURIComponent(profile.id)}.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    return res.ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function deleteProfileFromCloud(id) {
+  if (!id || !FIREBASE_DB_URL) return false;
+  try {
+    const res = await fetch(`${FIREBASE_DB_URL}/leaderboard/${encodeURIComponent(id)}.json`, {
+      method: 'DELETE'
+    });
+    return res.ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function syncAllLocalProfilesToCloud() {
+  const profiles = getProfiles();
+  for (const p of profiles) {
+    await syncProfileToCloud(p);
+  }
+}
+
 function loginWithCredentials(name, password) {
   const cleanName = String(name || '').trim().toLowerCase();
   const pass = String(password || '');
@@ -123,6 +174,7 @@ function loginWithCredentials(name, password) {
 
   localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, matched.id);
   markProfileUnlocked(matched.id);
+  syncProfileToCloud(matched);
   return { ok: true, profile: matched };
 }
 
@@ -143,7 +195,7 @@ function createProfile(name, password, avatarColor = '#f97316') {
   }
 
   const newProfile = {
-    id: 'user_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+    id: 'user_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
     name: cleanName.slice(0, 28),
     passwordHash: hashPassword(pass),
     avatarColor: avatarColor || '#f97316',
@@ -162,6 +214,7 @@ function createProfile(name, password, avatarColor = '#f97316') {
   saveProfiles(profiles);
   localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, newProfile.id);
   markProfileUnlocked(newProfile.id);
+  syncProfileToCloud(newProfile);
   return { ok: true, profile: newProfile };
 }
 
@@ -199,6 +252,7 @@ function updateActiveProfileSettings({ newName, newColor, currentPassword, newPa
 
   profiles[idx] = target;
   saveProfiles(profiles);
+  syncProfileToCloud(target);
   return { ok: true, profile: target };
 }
 
@@ -220,6 +274,7 @@ function deleteProfile(id, password) {
   if (currentId === id) {
     localStorage.removeItem(STORAGE_KEYS.ACTIVE_ID);
   }
+  deleteProfileFromCloud(id);
   return { ok: true };
 }
 
@@ -264,6 +319,7 @@ function recordGameResult({ game, points, details }) {
   profile.history = [entry, ...(profile.history || [])].slice(0, 100);
   profiles[idx] = profile;
   saveProfiles(profiles);
+  syncProfileToCloud(profile);
   return { profile, entry };
 }
 
@@ -282,28 +338,32 @@ function clearActiveProfileHistory() {
     '15 Puzzle': 0
   };
   saveProfiles(profiles);
+  syncProfileToCloud(profiles[idx]);
 }
 
-function getLeaderboardData() {
+function formatLeaderboardEntries(entriesList, isCloud = false) {
   const active = getAuthenticatedProfile();
-  const sorted = getProfiles()
+  const sorted = entriesList
     .slice()
     .sort((a, b) => {
-      const diff = (b.totalScore || 0) - (a.totalScore || 0);
+      const diff = (Number(b.totalScore) || 0) - (Number(a.totalScore) || 0);
       if (diff !== 0) return diff;
-      return (b.gamesPlayed || 0) - (a.gamesPlayed || 0);
+      return (Number(b.gamesPlayed) || 0) - (Number(a.gamesPlayed) || 0);
     });
 
-  const top10 = sorted.slice(0, 10).map((p, i) => ({
-    rank: i + 1,
-    id: p.id,
-    name: p.name,
-    avatarColor: p.avatarColor || '#f97316',
-    totalScore: p.totalScore || 0,
-    gamesPlayed: p.gamesPlayed || 0,
-    level: getLevelInfo(p.totalScore || 0).level,
-    isCurrentUser: active ? p.id === active.id : false
-  }));
+  const top10 = sorted.slice(0, 10).map((p, i) => {
+    const score = Math.max(0, Number(p.totalScore) || 0);
+    return {
+      rank: i + 1,
+      id: p.id,
+      name: p.name || 'Player',
+      avatarColor: p.avatarColor || '#f97316',
+      totalScore: score,
+      gamesPlayed: Math.max(0, Number(p.gamesPlayed) || 0),
+      level: getLevelInfo(score).level,
+      isCurrentUser: active ? p.id === active.id : false
+    };
+  });
 
   let myRank = null;
   if (active) {
@@ -317,6 +377,63 @@ function getLeaderboardData() {
     top10,
     myRank,
     totalUsers: sorted.length,
-    isInTop10: myRank !== null && myRank <= 10
+    isInTop10: myRank !== null && myRank <= 10,
+    isCloud
   };
+}
+
+function getLeaderboardData() {
+  try {
+    const cachedRaw = localStorage.getItem(STORAGE_KEYS.CLOUD_CACHE);
+    if (cachedRaw) {
+      const cachedList = JSON.parse(cachedRaw);
+      if (Array.isArray(cachedList) && cachedList.length > 0) {
+        return formatLeaderboardEntries(cachedList, true);
+      }
+    }
+  } catch (e) {}
+  return formatLeaderboardEntries(getProfiles(), false);
+}
+
+async function fetchGlobalLeaderboardData() {
+  try {
+    const active = getAuthenticatedProfile();
+    if (active) {
+      await syncProfileToCloud(active);
+    }
+
+    const res = await fetch(`${FIREBASE_DB_URL}/leaderboard.json?t=${Date.now()}`);
+    if (!res.ok) throw new Error('Firebase fetch failed');
+    const rawObj = await res.json();
+
+    const mergedMap = new Map();
+    if (rawObj && typeof rawObj === 'object') {
+      Object.entries(rawObj).forEach(([key, val]) => {
+        if (val && typeof val === 'object') {
+          const id = val.id || key;
+          mergedMap.set(id, {
+            id,
+            name: val.name || 'Player',
+            avatarColor: val.avatarColor || '#f97316',
+            totalScore: Math.max(0, Number(val.totalScore) || 0),
+            gamesPlayed: Math.max(0, Number(val.gamesPlayed) || 0)
+          });
+        }
+      });
+    }
+
+    // Ensure local profiles are also reflected with up-to-date local scores
+    for (const lp of getProfiles()) {
+      const existing = mergedMap.get(lp.id);
+      if (!existing || (lp.totalScore || 0) >= existing.totalScore) {
+        mergedMap.set(lp.id, buildPublicPlayerPayload(lp));
+      }
+    }
+
+    const mergedList = Array.from(mergedMap.values());
+    localStorage.setItem(STORAGE_KEYS.CLOUD_CACHE, JSON.stringify(mergedList));
+    return formatLeaderboardEntries(mergedList, true);
+  } catch (e) {
+    return getLeaderboardData();
+  }
 }
