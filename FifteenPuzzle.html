@@ -348,9 +348,12 @@
           div.textContent = val === 0 ? '' : val;
           div.dataset.index = i;
           
-          if (val !== 0) {
-            div.addEventListener('click', () => attemptMove(i));
-          }
+          div.addEventListener('click', () => {
+            const currentIdx = tileEls.indexOf(div);
+            if (currentIdx !== -1 && tiles[currentIdx] !== 0) {
+              attemptMove(currentIdx);
+            }
+          });
           
           boardEl.appendChild(div);
           tileEls.push(div);
@@ -361,6 +364,7 @@
         tiles.forEach((val, i) => {
           const el = tileEls[i];
           el.textContent = val === 0 ? '' : val;
+          el.dataset.index = i;
           el.className = 'tile' + (val === 0 ? ' empty' : '');
         });
       }
