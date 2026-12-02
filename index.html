@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My Games Portfolio</title>
+    <title>Profil — Azadbei</title>
     <script src="storage.js"></script>
     <style>
       :root {
@@ -32,168 +32,6 @@
         color: var(--text);
         display: flex;
         flex-direction: column;
-      }
-
-      /* --- AUTH GATE OVERLAY --- */
-      .auth-gate {
-        position: fixed;
-        inset: 0;
-        background: radial-gradient(circle at top, #1e293b 0%, #0b1020 75%);
-        z-index: 5000;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        padding: 16px;
-        overflow-y: auto;
-      }
-
-      .auth-gate.hidden {
-        display: none;
-      }
-
-      .auth-gate-card {
-        width: 100%;
-        max-width: 430px;
-        background: rgba(15, 23, 42, 0.96);
-        border: 1px solid rgba(249, 115, 22, 0.35);
-        border-radius: 24px;
-        padding: 28px 24px;
-        box-shadow: 0 30px 70px rgba(0, 0, 0, 0.7);
-      }
-
-      .gate-brand {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        font-weight: 800;
-        font-size: 1.25rem;
-        color: #fff;
-        margin-bottom: 6px;
-      }
-
-      .gate-brand .dot {
-        width: 11px;
-        height: 11px;
-        border-radius: 3px;
-        background: var(--primary);
-        transform: rotate(45deg);
-      }
-
-      .gate-subtitle {
-        text-align: center;
-        color: var(--muted);
-        font-size: 0.88rem;
-        line-height: 1.45;
-        margin: 0 0 20px;
-      }
-
-      .gate-tabs {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-        margin-bottom: 16px;
-        background: rgba(255, 255, 255, 0.03);
-        padding: 4px;
-        border-radius: 14px;
-        border: 1px solid var(--border);
-      }
-
-      .gate-tab {
-        padding: 10px;
-        border: none;
-        border-radius: 10px;
-        background: transparent;
-        color: var(--muted);
-        font-weight: 700;
-        font-size: 0.85rem;
-        cursor: pointer;
-        transition: all 0.2s;
-      }
-
-      .gate-tab.active {
-        background: linear-gradient(135deg, var(--primary), #ea580c);
-        color: #fff;
-      }
-
-      .gate-form {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-      }
-
-      .gate-field label {
-        display: block;
-        font-size: 0.78rem;
-        color: var(--muted);
-        margin-bottom: 5px;
-        font-weight: 600;
-      }
-
-      .gate-input {
-        width: 100%;
-        padding: 12px 14px;
-        border-radius: 12px;
-        border: 1px solid var(--border);
-        background: rgba(11, 16, 32, 0.9);
-        color: #fff;
-        font-size: 0.95rem;
-        outline: none;
-      }
-
-      .gate-input:focus {
-        border-color: var(--primary);
-      }
-
-      .gate-colors {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        margin-top: 2px;
-      }
-
-      .gate-swatch {
-        width: 28px;
-        height: 28px;
-        border-radius: 50%;
-        border: 2px solid transparent;
-        cursor: pointer;
-      }
-
-      .gate-swatch.selected {
-        border-color: #fff;
-        transform: scale(1.12);
-      }
-
-      .gate-error {
-        color: #f87171;
-        font-size: 0.82rem;
-        min-height: 18px;
-        text-align: center;
-      }
-
-      .gate-submit {
-        width: 100%;
-        padding: 13px;
-        border: none;
-        border-radius: 12px;
-        background: linear-gradient(135deg, var(--primary), #ea580c);
-        color: #fff;
-        font-weight: 800;
-        font-size: 0.95rem;
-        cursor: pointer;
-        margin-top: 2px;
-      }
-
-      /* --- ASOSIY SITE QISMI --- */
-      .app-shell.locked {
-        display: none;
-      }
-
-      .app-shell {
-        display: flex;
-        flex-direction: column;
-        min-height: 100vh;
       }
 
       /* --- HEADER --- */
@@ -231,259 +69,184 @@
         transform: rotate(45deg);
       }
 
-      .topbar-right {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-
-      .active-user-pill {
+      .settings-pill-btn {
         display: inline-flex;
         align-items: center;
-        gap: 8px;
-        padding: 5px 12px;
+        gap: 7px;
+        padding: 7px 13px;
         border-radius: 999px;
-        border: 1px solid var(--border);
-        background: rgba(255, 255, 255, 0.05);
-        color: var(--text);
-        text-decoration: none;
+        border: 1px solid rgba(249, 115, 22, 0.4);
+        background: rgba(249, 115, 22, 0.14);
+        color: #ffedd5;
         font-size: 0.78rem;
-        font-weight: 600;
-        transition: border-color 0.2s, background 0.2s;
-      }
-
-      .active-user-pill:hover {
-        border-color: rgba(249, 115, 22, 0.5);
-        background: rgba(249, 115, 22, 0.12);
-      }
-
-      .user-dot {
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-        background: var(--primary);
-      }
-
-      .user-score-chip {
-        color: #fdba74;
         font-weight: 700;
+        cursor: pointer;
+        transition: background 0.2s, border-color 0.2s;
+      }
+
+      .settings-pill-btn:hover {
+        background: rgba(249, 115, 22, 0.24);
+        border-color: var(--primary);
+      }
+
+      .settings-pill-btn svg {
+        width: 15px;
+        height: 15px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
       }
 
       .container {
-        max-width: 1200px;
+        max-width: 820px;
         margin: 0 auto;
-        padding: 20px 16px 76px;
+        padding: 24px 16px 76px;
         flex: 1;
         width: 100%;
       }
 
-      /* --- HERO QISMI --- */
-      .hero-card {
-        background: linear-gradient(145deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.9));
-        border: 1px solid var(--border);
+      /* --- PLAYER PROFILE CARD --- */
+      .player-card {
+        background: linear-gradient(145deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.95));
+        border: 1px solid rgba(249, 115, 22, 0.35);
         border-radius: 20px;
         padding: 24px;
-        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
-        margin-bottom: 28px;
-      }
-
-      .hero-top {
-        display: flex;
-        align-items: center;
-        gap: 14px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
         margin-bottom: 18px;
       }
 
-      .hero-avatar {
-        width: 50px;
-        height: 50px;
-        border-radius: 14px;
+      .player-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+      }
+
+      .player-identity {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .player-avatar {
+        width: 58px;
+        height: 58px;
+        border-radius: 16px;
         background: var(--primary);
         display: flex;
         align-items: center;
         justify-content: center;
-        color: white;
-        font-size: 1.35rem;
+        font-size: 1.5rem;
         font-weight: 800;
+        color: #fff;
         box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
         flex-shrink: 0;
       }
 
-      .hero-title-group h1 {
-        margin: 0 0 3px;
-        font-size: 1.5rem;
-        font-weight: 800;
-        color: #fff;
+      .player-identity h2 {
+        margin: 0 0 4px;
+        font-size: 1.35rem;
       }
 
-      .hero-title-group span {
-        font-size: 0.85rem;
-        color: var(--primary);
-        font-weight: 700;
+      .player-identity span {
+        font-size: 0.82rem;
+        color: #fdba74;
+        font-weight: 600;
       }
 
-      .mini-stats {
+      .player-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .player-stats {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
         gap: 10px;
-        border-top: 1px solid var(--border);
-        padding-top: 16px;
       }
 
-      .mini-stat {
+      .stat-box {
         background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.05);
-        padding: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        padding: 12px 10px;
         border-radius: 12px;
         text-align: center;
       }
 
-      .mini-stat strong {
+      .stat-box strong {
         display: block;
-        font-size: 1rem;
-        color: #fff;
-        margin-bottom: 2px;
-      }
-
-      .mini-stat span {
-        font-size: 0.72rem;
-        color: var(--muted);
-      }
-
-      .portfolio-link-card {
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.05);
-        padding: 10px;
-        border-radius: 12px;
-        text-align: center;
-        text-decoration: none;
-        color: inherit;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        transition: all 0.2s ease;
-        cursor: pointer;
-      }
-
-      .portfolio-link-card:hover {
-        background: rgba(249, 115, 22, 0.1);
-        border-color: rgba(249, 115, 22, 0.4);
-        transform: translateY(-2px);
-      }
-
-      .portfolio-link-card strong {
-        display: block;
-        font-size: 1rem;
+        font-size: 1.15rem;
         color: var(--primary);
-        margin-bottom: 2px;
+        margin-bottom: 3px;
       }
 
-      .portfolio-link-card span {
+      .stat-box span {
         font-size: 0.72rem;
         color: var(--muted);
       }
 
-      .games-header {
-        margin: 8px 0 12px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      }
-
-      .games-header h2 {
-        margin: 0;
-        font-size: 1.3rem;
-      }
-
-      /* --- O'YINLAR GRID --- */
-      .games-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 16px;
-      }
-
-      .game-card {
+      /* --- SECTIONS --- */
+      .info-section {
         background: var(--card);
         border: 1px solid var(--border);
         border-radius: 18px;
-        padding: 16px;
+        padding: 20px 24px;
+        margin-bottom: 16px;
+      }
+
+      .section-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+        flex-wrap: wrap;
+      }
+
+      .section-head h3 {
+        margin: 0;
+        font-size: 1.08rem;
+      }
+
+      .primary-btn {
+        padding: 11px 18px;
+        border-radius: 12px;
+        border: none;
+        background: linear-gradient(135deg, var(--primary), #ea580c);
+        color: #fff;
+        font-weight: 700;
+        font-size: 0.88rem;
         cursor: pointer;
-        transition: transform 0.2s ease, border-color 0.2s ease;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-      }
-
-      .game-card:hover {
-        transform: translateY(-3px);
-        border-color: rgba(249, 115, 22, 0.5);
-      }
-
-      .game-card-top {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        margin-bottom: 12px;
-      }
-
-      .game-icon {
+        text-decoration: none;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 44px;
-        height: 44px;
-        border-radius: 12px;
-        background: linear-gradient(135deg, rgba(249, 115, 22, 0.25), rgba(56, 189, 248, 0.25));
-        font-size: 1.4rem;
-        overflow: hidden;
+        gap: 6px;
       }
 
-      .game-icon img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
+      .ghost-btn {
+        padding: 9px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text);
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
       }
 
-      .best-score-badge {
-        font-size: 0.72rem;
-        padding: 4px 8px;
-        border-radius: 999px;
-        background: rgba(249, 115, 22, 0.14);
-        border: 1px solid rgba(249, 115, 22, 0.3);
-        color: #fed7aa;
-        font-weight: 700;
+      .ghost-btn.danger {
+        border-color: rgba(239, 68, 68, 0.35);
+        color: #fca5a5;
+        background: rgba(239, 68, 68, 0.08);
       }
 
-      .game-card h3 {
-        margin: 0 0 6px;
-        font-size: 1.05rem;
-      }
-
-      .game-card p {
-        margin: 0 0 12px;
-        color: var(--muted);
-        font-size: 0.85rem;
-        line-height: 1.5;
-        min-height: 40px;
-      }
-
-      .tag-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 5px;
-        font-size: 0.75rem;
-      }
-
-      .tag {
-        display: inline-block;
-        padding: 3px 6px;
-        border-radius: 999px;
-        border: 1px solid rgba(34, 197, 94, 0.35);
-        background: rgba(34, 197, 94, 0.08);
-        color: #bbf7d0;
-      }
-
-      /* --- REYTING VA TARIX RO'YXATLARI --- */
+      /* --- UMUMIY REYTING (TOP 10) --- */
       .my-rank-pill {
         display: inline-flex;
         align-items: center;
@@ -583,7 +346,7 @@
         justify-content: space-between;
         align-items: center;
         gap: 12px;
-        padding: 11px 14px;
+        padding: 12px 14px;
         border-radius: 12px;
         background: rgba(255, 255, 255, 0.03);
         border: 1px solid rgba(255, 255, 255, 0.05);
@@ -597,7 +360,7 @@
       }
 
       .history-meta {
-        font-size: 0.76rem;
+        font-size: 0.78rem;
         color: var(--muted);
       }
 
@@ -609,46 +372,28 @@
       .history-points {
         display: inline-block;
         font-weight: 800;
-        font-size: 0.84rem;
+        font-size: 0.85rem;
         color: #4ade80;
         background: rgba(34, 197, 94, 0.12);
         border: 1px solid rgba(34, 197, 94, 0.3);
-        padding: 3px 9px;
+        padding: 4px 10px;
         border-radius: 999px;
       }
 
       .history-date {
         display: block;
-        font-size: 0.68rem;
+        font-size: 0.7rem;
         color: var(--muted);
-        margin-top: 3px;
+        margin-top: 4px;
       }
 
       .empty-history {
         text-align: center;
-        padding: 20px 12px;
+        padding: 20px;
         color: var(--muted);
         font-size: 0.86rem;
         border: 1px dashed rgba(148, 163, 184, 0.25);
         border-radius: 12px;
-      }
-
-      /* --- TOAST XABARNOMA --- */
-      .score-toast {
-        position: fixed;
-        top: 66px;
-        right: 16px;
-        background: rgba(15, 23, 42, 0.96);
-        border: 1px solid rgba(34, 197, 94, 0.5);
-        color: #ecfdf5;
-        padding: 12px 16px;
-        border-radius: 14px;
-        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
-        z-index: 3000;
-        font-size: 0.85rem;
-        display: none;
-        align-items: center;
-        gap: 10px;
       }
 
       /* --- FOOTER --- */
@@ -734,6 +479,10 @@
         text-align: center;
       }
 
+      .settings-modal-content {
+        text-align: left;
+      }
+
       .close-btn {
         position: absolute;
         top: 12px; right: 16px;
@@ -758,64 +507,112 @@
         font-size: 1.2rem;
       }
 
-      .modal-logo {
-        width: 60px;
-        height: 60px;
-        margin: 0 auto 10px;
-        border-radius: 14px;
-        overflow: hidden;
-        background: rgba(255,255,255,0.05);
-      }
-
-      .modal-logo img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-      }
-
       .modal-title {
-        font-size: 1.3rem;
+        font-size: 1.25rem;
         margin: 0 0 6px;
-        cursor: pointer;
-        user-select: none;
-      }
-      
-      .modal-title:hover {
-        color: var(--primary);
-      }
-
-      .modal-date {
-        color: var(--muted);
-        font-size: 0.85rem;
-        margin-bottom: 10px;
         display: flex;
         align-items: center;
-        justify-content: center;
-        gap: 6px;
-      }
-
-      .modal-date-icon {
-        width: 15px;
-        height: 15px;
-        stroke: var(--muted);
-        fill: none;
-        stroke-width: 2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-      }
-
-      .modal-tech {
-        display: flex;
-        justify-content: center;
-        gap: 6px;
-        margin-bottom: 14px;
+        gap: 8px;
       }
 
       .modal-desc {
         color: var(--muted);
-        font-size: 0.9rem;
-        margin-bottom: 18px;
+        font-size: 0.88rem;
+        margin-bottom: 16px;
         line-height: 1.4;
+      }
+
+      .settings-meta-box {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 14px;
+        font-size: 0.84rem;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .settings-meta-row {
+        display: flex;
+        justify-content: space-between;
+        color: var(--muted);
+      }
+
+      .settings-meta-row strong {
+        color: var(--text);
+      }
+
+      .settings-form {
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+      }
+
+      .settings-field label {
+        display: block;
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-bottom: 4px;
+        font-weight: 600;
+      }
+
+      .settings-input {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 11px;
+        border: 1px solid var(--border);
+        background: rgba(11, 16, 32, 0.9);
+        color: #fff;
+        font-size: 0.9rem;
+        outline: none;
+      }
+
+      .settings-input:focus {
+        border-color: var(--primary);
+      }
+
+      .color-picker {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .color-swatch {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: 2px solid transparent;
+        cursor: pointer;
+      }
+
+      .color-swatch.selected {
+        border-color: #fff;
+        transform: scale(1.12);
+      }
+
+      .settings-feedback {
+        font-size: 0.82rem;
+        min-height: 18px;
+      }
+
+      .settings-feedback.error { color: #f87171; }
+      .settings-feedback.success { color: #4ade80; }
+
+      .settings-danger-zone {
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .settings-danger-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
       }
 
       .launch-btn {
@@ -834,208 +631,100 @@
         gap: 8px;
       }
 
-      .btn-icon-svg {
-        width: 18px;
-        height: 18px;
-        stroke: currentColor;
-        fill: none;
-        stroke-width: 2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-      }
-
-      /* --- O'YIN MODALI --- */
-      .game-modal-overlay {
-        position: fixed;
-        top: 0; left: 0; width: 100%; height: 100%;
-        background: rgba(0, 0, 0, 0.9);
-        display: none;
-        justify-content: center;
-        align-items: center;
-        z-index: 2000;
-        backdrop-filter: blur(10px);
-        padding: 10px;
-      }
-
-      .game-modal-content {
-        background: #111827;
-        border-radius: 18px;
-        width: 100%;
-        max-width: 500px;
-        height: 98vh;
-        max-height: 820px;
-        position: relative;
-        border: 1px solid var(--border);
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-      }
-
-      .game-modal-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 10px 16px;
-        background: rgba(15, 23, 42, 0.95);
-        border-bottom: 1px solid var(--border);
-        flex-shrink: 0;
-      }
-
-      .game-modal-title {
-        font-size: 1rem;
-        font-weight: bold;
-        margin: 0;
-      }
-
-      .game-modal-close {
-        background: none;
-        border: none;
-        font-size: 22px;
-        cursor: pointer;
-        color: var(--muted);
-      }
-
-      .game-modal-content iframe {
-        width: 100%;
-        height: 100%;
-        flex: 1;
-        border: none;
-        background: #000;
-      }
-
-      @media (max-width: 768px) {
-        .games-grid {
-          grid-template-columns: repeat(2, 1fr);
-          gap: 12px;
+      @media (max-width: 540px) {
+        .player-stats {
+          grid-template-columns: 1fr;
         }
-        .container {
-          padding: 12px 10px 72px;
+        .settings-danger-row {
+          grid-template-columns: 1fr;
         }
       }
     </style>
   </head>
   <body>
-    <!-- SAYTGA KIRISH EKRANI (AUTH GATE) -->
-    <div id="authGate" class="auth-gate">
-      <div class="auth-gate-card">
-        <div class="gate-brand"><span class="dot"></span> azadbei.dev</div>
-        <p class="gate-subtitle">
-          Saytdan foydalanish uchun profilingizga kiring. Agar profilingiz bo'lmasa, yangi profil oching.
-        </p>
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand"><span class="dot"></span> azadbei.dev</div>
+      <button type="button" class="settings-pill-btn" onclick="openSettingsModal()">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span>Akkaunt sozlamalari</span>
+      </button>
+    </header>
 
-        <div class="gate-tabs">
-          <button type="button" class="gate-tab active" id="gateLoginTab" onclick="switchGateTab('login')">Profilga kirish</button>
-          <button type="button" class="gate-tab" id="gateRegisterTab" onclick="switchGateTab('register')">Yangi profil ochish</button>
-        </div>
-
-        <form id="gateLoginForm" class="gate-form">
-          <div class="gate-field">
-            <label for="gateLoginName">Profil nomi</label>
-            <input type="text" id="gateLoginName" class="gate-input" placeholder="Masalan: Azadbei" maxlength="28" required />
-          </div>
-          <div class="gate-field">
-            <label for="gateLoginPassword">Parol</label>
-            <input type="password" id="gateLoginPassword" class="gate-input" placeholder="Parolingizni kiriting" required />
-          </div>
-          <div class="gate-error" id="gateLoginError"></div>
-          <button type="submit" class="gate-submit">Kirish va saytni ochish</button>
-        </form>
-
-        <form id="gateRegisterForm" class="gate-form" style="display:none;">
-          <div class="gate-field">
-            <label for="gateRegName">Yangi profil nomi</label>
-            <input type="text" id="gateRegName" class="gate-input" placeholder="Ismingiz yoki nickname" maxlength="28" required />
-          </div>
-          <div class="gate-field">
-            <label for="gateRegPassword">Parol o'rnating (kamida 4 belgi)</label>
-            <input type="password" id="gateRegPassword" class="gate-input" placeholder="Parol yarating" minlength="4" required />
-          </div>
-          <div class="gate-field">
-            <label>Profil rangi</label>
-            <div class="gate-colors" id="gateColorPicker">
-              <button type="button" class="gate-swatch selected" data-color="#f97316" style="background:#f97316;"></button>
-              <button type="button" class="gate-swatch" data-color="#3b82f6" style="background:#3b82f6;"></button>
-              <button type="button" class="gate-swatch" data-color="#10b981" style="background:#10b981;"></button>
-              <button type="button" class="gate-swatch" data-color="#a855f7" style="background:#a855f7;"></button>
-              <button type="button" class="gate-swatch" data-color="#ec4899" style="background:#ec4899;"></button>
+    <div class="container">
+      <!-- FAOL O'YINCHI PROFILI VA BALLARI -->
+      <div class="player-card">
+        <div class="player-top">
+          <div class="player-identity">
+            <div class="player-avatar" id="activeAvatar">A</div>
+            <div>
+              <h2 id="activeProfileName">Profil</h2>
+              <span id="activeProfileLevelText">Level 1</span>
             </div>
           </div>
-          <div class="gate-error" id="gateRegError"></div>
-          <button type="submit" class="gate-submit">Profil ochish va kirish</button>
-        </form>
+          <div class="player-actions">
+            <a href="index.html#games" class="primary-btn">O'yinlarga o'tish →</a>
+          </div>
+        </div>
+
+        <div class="player-stats">
+          <div class="stat-box">
+            <strong id="statTotalScore">0</strong>
+            <span>Umumiy ball</span>
+          </div>
+          <div class="stat-box">
+            <strong id="statGamesPlayed">0</strong>
+            <span>O'ynalgan partiya</span>
+          </div>
+          <div class="stat-box">
+            <strong id="statBestGame">0 ball</strong>
+            <span>Eng yuqori rekord</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- UMUMIY REYTING (TOP 10) -->
+      <div class="info-section">
+        <div class="section-head">
+          <h3>Umumiy reyting (Top 10)</h3>
+          <span class="my-rank-pill" id="profileMyRankPill">Siz 1 - o'rindasiz</span>
+        </div>
+        <div class="leaderboard-list" id="profileLeaderboardList"></div>
+      </div>
+
+      <!-- SHAXSIY O'YIN TARIXI -->
+      <div class="info-section">
+        <div class="section-head">
+          <h3 id="profileHistoryTitle">O'yin tarixi</h3>
+        </div>
+        <div class="history-list" id="profileHistoryList"></div>
       </div>
     </div>
 
-    <!-- ASOSIY SAYT -->
-    <div id="appShell" class="app-shell locked">
-      <div id="scoreToast" class="score-toast"></div>
-
-      <!-- Header -->
-      <header class="topbar">
-        <div class="brand"><span class="dot"></span> azadbei.dev</div>
-        <div class="topbar-right">
-          <a href="profile.html" class="active-user-pill" title="Profil sahifasi">
-            <span class="user-dot" id="headerUserDot"></span>
-            <span id="headerUserName">Profil</span>
-            <span class="user-score-chip" id="headerUserScore">0 ball</span>
-          </a>
-        </div>
-      </header>
-
-      <div class="container">
-        <section class="hero-card">
-          <div class="hero-top">
-            <div class="hero-avatar" id="heroPlayerAvatar">A</div>
-            <div class="hero-title-group">
-              <h1 id="heroPlayerNick">O'yinchi</h1>
-              <span id="heroPlayerLevel">Level 1</span>
-            </div>
-          </div>
-          <div class="mini-stats">
-            <div class="mini-stat">
-              <strong id="heroUserScore">0</strong>
-              <span>Mening ballim</span>
-            </div>
-            <div class="mini-stat">
-              <strong id="heroGamesCount">0</strong>
-              <span>O'ynalgan</span>
-            </div>
-            <a href="profile.html" class="portfolio-link-card">
-              <strong>Profil ↗</strong>
-              <span>Hisobim</span>
-            </a>
-          </div>
-        </section>
-
-        <div class="games-header" id="games">
-          <h2>Mening o'yinlarim</h2>
-        </div>
-
-        <section class="games-grid" id="gameList"></section>
-      </div>
-
-      <!-- FOOTER NAVIGATSIYA -->
-      <footer>
-        <nav class="footer-nav">
-          <a href="#" class="nav-item active">
-            <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-            <span>Home</span>
-          </a>
-          <button type="button" class="nav-item" onclick="openTopModal()">
-            <svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
-            <span>Top reyting</span>
-          </button>
-          <button type="button" class="nav-item" onclick="openHistoryModal()">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-            <span>O'yin tarixi</span>
-          </button>
-          <a href="profile.html" class="nav-item">
-            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-            <span>Profile</span>
-          </a>
-        </nav>
-      </footer>
-    </div>
+    <!-- Footer Navigatsiya -->
+    <footer>
+      <nav class="footer-nav">
+        <a href="index.html" class="nav-item">
+          <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+          <span>Home</span>
+        </a>
+        <button type="button" class="nav-item" onclick="openTopModal()">
+          <svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
+          <span>Top reyting</span>
+        </button>
+        <button type="button" class="nav-item" onclick="openHistoryModal()">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          <span>O'yin tarixi</span>
+        </button>
+        <a href="profile.html" class="nav-item active">
+          <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          <span>Profile</span>
+        </a>
+      </nav>
+    </footer>
 
     <!-- TOP REYTING MODALI -->
     <div id="topModal" class="modal-overlay" onclick="closeModalOnOutside(event, 'topModal')">
@@ -1060,154 +749,88 @@
       </div>
     </div>
 
-    <div id="gameModal" class="modal-overlay" onclick="closeModalOnOutside(event, 'gameModal')">
-      <div class="modal-content">
-        <span class="close-btn" onclick="closeModal()">&times;</span>
-        <div class="modal-logo" id="modalIconContainer">
-          <img id="modalIcon" src="" alt="Logo" />
-        </div>
-        <h2 class="modal-title" id="modalTitle" onclick="launchGameFromModal()" title="O'yinni boshlash uchun bosing">O'yin Nomi</h2>
-        
-        <div class="modal-date" id="modalDate">
-          <svg class="modal-date-icon" viewBox="0 0 24 24">
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-            <line x1="16" y1="2" x2="16" y2="6"></line>
-            <line x1="8" y1="2" x2="8" y2="6"></line>
-            <line x1="3" y1="10" x2="21" y2="10"></line>
+    <!-- AKKAUNT SOZLAMALARI MODALI -->
+    <div id="settingsModal" class="modal-overlay" onclick="closeModalOnOutside(event, 'settingsModal')">
+      <div class="modal-content settings-modal-content">
+        <span class="close-btn" onclick="closeSettingsModal()">&times;</span>
+        <h2 class="modal-title">
+          <svg style="width:20px;height:20px;stroke:var(--primary);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
-          <span>Yaratilgan: 11.09.2026</span>
+          Akkaunt sozlamalari
+        </h2>
+        <p class="modal-desc">Profilingizga tegishli ma'lumotlar va boshqaruv amallari.</p>
+
+        <div class="settings-meta-box">
+          <div class="settings-meta-row">
+            <span>Ochilgan sana:</span>
+            <strong id="settingsCreatedDate">-</strong>
+          </div>
+          <div class="settings-meta-row">
+            <span>Reytingdagi o'rningiz:</span>
+            <strong id="settingsRankValue">-</strong>
+          </div>
         </div>
 
-        <div class="modal-tech">
-          <span class="tag">HTML</span>
-          <span class="tag">CSS</span>
-          <span class="tag">JavaScript</span>
-        </div>
-        <p class="modal-desc" id="modalDesc">Tavsif...</p>
-        <button class="launch-btn" id="launchBtn">
-          <svg class="btn-icon-svg" viewBox="0 0 24 24">
-            <polygon points="5 3 19 12 5 21 5 3"></polygon>
-          </svg>
-          O'ynashni boshlash
-        </button>
-      </div>
-    </div>
+        <form id="settingsForm" class="settings-form">
+          <div class="settings-field">
+            <label for="settingsNameInput">Profil nomi</label>
+            <input type="text" id="settingsNameInput" class="settings-input" maxlength="28" required />
+          </div>
 
-    <div id="gamePlayModal" class="game-modal-overlay" onclick="closeModalOnOutside(event, 'gamePlayModal')">
-      <div class="game-modal-content">
-        <div class="game-modal-header">
-          <h3 class="game-modal-title" id="gameModalTitle">O'yin</h3>
-          <button class="game-modal-close" onclick="closeGamePlayModal()">&times;</button>
+          <div class="settings-field">
+            <label>Profil rangi</label>
+            <div class="color-picker" id="settingsColorPicker">
+              <button type="button" class="color-swatch" data-color="#f97316" style="background:#f97316;"></button>
+              <button type="button" class="color-swatch" data-color="#3b82f6" style="background:#3b82f6;"></button>
+              <button type="button" class="color-swatch" data-color="#10b981" style="background:#10b981;"></button>
+              <button type="button" class="color-swatch" data-color="#a855f7" style="background:#a855f7;"></button>
+              <button type="button" class="color-swatch" data-color="#ec4899" style="background:#ec4899;"></button>
+            </div>
+          </div>
+
+          <div class="settings-field">
+            <label for="settingsCurrentPass">Parolni o'zgartirish (ixtiyoriy — joriy parol)</label>
+            <input type="password" id="settingsCurrentPass" class="settings-input" placeholder="Joriy parolingiz" />
+          </div>
+
+          <div class="settings-field">
+            <label for="settingsNewPass">Yangi parol (kamida 4 belgi)</label>
+            <input type="password" id="settingsNewPass" class="settings-input" placeholder="Yangi parol kiriting" minlength="4" />
+          </div>
+
+          <div class="settings-feedback" id="settingsFeedback"></div>
+
+          <button type="submit" class="launch-btn">O'zgarishlarni saqlash</button>
+        </form>
+
+        <div class="settings-danger-zone">
+          <div class="settings-danger-row">
+            <button type="button" class="ghost-btn danger" id="clearHistoryBtn">Tarixni tozalash</button>
+            <button type="button" class="ghost-btn danger" id="deleteMyProfileBtn">Profilni o'chirish</button>
+          </div>
+          <button type="button" class="ghost-btn" onclick="handleLogout()">Profildan chiqish</button>
         </div>
-        <iframe id="gameIframe" src="" frameborder="0" scrolling="no" allowfullscreen></iframe>
       </div>
     </div>
 
     <script>
-      const defaultGames = [
-        {
-          title: 'MemoFruit',
-          url: 'memofruit.html',
-          description: 'Klassik va qiziqarli mevalar xotira oʻyini.',
-          icon: './MemoFruitLogo.jpg',
-          date: '10.05.2026'
-        },
-        {
-          title: 'Rangli Topishmoq',
-          url: 'rangindex.html',
-          description: 'Ranglar va diqqatni jamlash oʻyini.',
-          icon: './rang.jpg',
-          date: '11.06.2026'
-        },
-        {
-          title: '15 Puzzle',
-          url: 'FifteenPuzzle.html',
-          description: 'Mantiqiy raqamlar boshqotirmasi.',
-          icon: './puzzle.jpg',
-          date: '20.07.2026'
+      let settingsSelectedColor = '#f97316';
+
+      function requireAuthenticatedOrRedirect() {
+        const active = getAuthenticatedProfile();
+        if (!active) {
+          window.location.href = 'index.html';
+          return null;
         }
-      ];
-
-      const gameList = document.getElementById('gameList');
-      let activeGameUrl = '';
-      let activeGameTitle = '';
-      let gateSelectedColor = '#f97316';
-
-      function switchGateTab(mode) {
-        const loginForm = document.getElementById('gateLoginForm');
-        const regForm = document.getElementById('gateRegisterForm');
-        const loginTab = document.getElementById('gateLoginTab');
-        const regTab = document.getElementById('gateRegisterTab');
-        document.getElementById('gateLoginError').textContent = '';
-        document.getElementById('gateRegError').textContent = '';
-
-        if (mode === 'login') {
-          loginForm.style.display = 'flex';
-          regForm.style.display = 'none';
-          loginTab.classList.add('active');
-          regTab.classList.remove('active');
-        } else {
-          loginForm.style.display = 'none';
-          regForm.style.display = 'flex';
-          loginTab.classList.remove('active');
-          regTab.classList.add('active');
-        }
+        return active;
       }
 
-      function checkAuthAndBoot() {
-        const authed = getAuthenticatedProfile();
-        const gate = document.getElementById('authGate');
-        const shell = document.getElementById('appShell');
-
-        if (!authed) {
-          gate.classList.remove('hidden');
-          shell.classList.add('locked');
-          if (getProfiles().length === 0) {
-            switchGateTab('register');
-          }
-          return;
-        }
-
-        gate.classList.add('hidden');
-        shell.classList.remove('locked');
-        renderProfileSummary();
-        renderGames();
+      function handleLogout() {
+        logoutSession();
+        window.location.href = 'index.html';
       }
-
-      document.getElementById('gateColorPicker').addEventListener('click', (e) => {
-        const btn = e.target.closest('.gate-swatch');
-        if (!btn) return;
-        document.querySelectorAll('.gate-swatch').forEach(el => el.classList.remove('selected'));
-        btn.classList.add('selected');
-        gateSelectedColor = btn.dataset.color;
-      });
-
-      document.getElementById('gateLoginForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const name = document.getElementById('gateLoginName').value;
-        const pass = document.getElementById('gateLoginPassword').value;
-        const res = loginWithCredentials(name, pass);
-        if (!res.ok) {
-          document.getElementById('gateLoginError').textContent = res.error;
-          return;
-        }
-        document.getElementById('gateLoginPassword').value = '';
-        checkAuthAndBoot();
-      });
-
-      document.getElementById('gateRegisterForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const name = document.getElementById('gateRegName').value;
-        const pass = document.getElementById('gateRegPassword').value;
-        const res = createProfile(name, pass, gateSelectedColor);
-        if (!res.ok) {
-          document.getElementById('gateRegError').textContent = res.error;
-          return;
-        }
-        document.getElementById('gateRegName').value = '';
-        document.getElementById('gateRegPassword').value = '';
-        checkAuthAndBoot();
-      });
 
       function formatPlayedDate(isoStr) {
         try {
@@ -1224,64 +847,12 @@
         }
       }
 
-      function renderProfileSummary() {
-        const profile = getAuthenticatedProfile();
-        if (!profile) return;
-
-        const color = profile.avatarColor || '#f97316';
-        const lvl = getLevelInfo(profile.totalScore || 0);
-
-        document.getElementById('headerUserName').textContent = profile.name;
-        document.getElementById('headerUserScore').textContent = `${profile.totalScore.toLocaleString()} ball`;
-        document.getElementById('headerUserDot').style.background = color;
-
-        const heroAvatar = document.getElementById('heroPlayerAvatar');
-        heroAvatar.textContent = (profile.name || 'O').charAt(0).toUpperCase();
-        heroAvatar.style.background = color;
-        document.getElementById('heroPlayerNick').textContent = profile.name;
-        document.getElementById('heroPlayerLevel').textContent = `Level ${lvl.level}`;
-
-        document.getElementById('heroUserScore').textContent = profile.totalScore.toLocaleString();
-        document.getElementById('heroGamesCount').textContent = profile.gamesPlayed;
-      }
-
-      function renderGames() {
-        const profile = getAuthenticatedProfile();
-        if (!profile) return;
-        const bestScores = profile.bestScores || {};
-        gameList.innerHTML = defaultGames
-          .map((game, index) => {
-            const best = bestScores[game.title] || 0;
-            return `
-              <article class="game-card" onclick="openModal(${index})">
-                <div>
-                  <div class="game-card-top">
-                    <div class="game-icon">
-                      <img src="${game.icon}" alt="${game.title}" onerror="this.src='https://via.placeholder.com/40'" />
-                    </div>
-                    <span class="best-score-badge">Rekord: ${best} ball</span>
-                  </div>
-                  <h3>${game.title}</h3>
-                  <p>${game.description}</p>
-                </div>
-                <div class="tag-row">
-                  <span class="tag">HTML</span>
-                  <span class="tag">CSS</span>
-                  <span class="tag">JS</span>
-                </div>
-              </article>
-            `;
-          })
-          .join('');
-      }
-
-      function renderTopModalContent() {
+      function renderProfileLeaderboard() {
         const { top10, myRank } = getLeaderboardData();
-        const pill = document.getElementById('topModalRankPill');
-        const listEl = document.getElementById('topModalList');
+        const rankText = myRank ? `Siz ${myRank} - o'rindasiz` : "O'rningiz aniqlanmoqda";
+        document.getElementById('profileMyRankPill').textContent = rankText;
 
-        pill.textContent = myRank ? `Siz ${myRank} - o'rindasiz` : "O'rningiz aniqlanmoqda";
-
+        const listEl = document.getElementById('profileLeaderboardList');
         if (top10.length === 0) {
           listEl.innerHTML = `<div class="empty-history">Reytingda hali ishtirokchilar yo'q.</div>`;
           return;
@@ -1305,80 +876,48 @@
         }).join('');
       }
 
-      function renderHistoryModalContent() {
-        const profile = getAuthenticatedProfile();
-        if (!profile) return;
-        document.getElementById('historyModalTitle').textContent = `${profile.name} — O'yin tarixi`;
-        const listEl = document.getElementById('historyModalList');
-        const history = profile.history || [];
+      function renderProfilePage() {
+        const active = requireAuthenticatedOrRedirect();
+        if (!active) return;
+
+        const lvl = getLevelInfo(active.totalScore || 0);
+
+        document.getElementById('activeAvatar').textContent = (active.name || 'A').charAt(0).toUpperCase();
+        document.getElementById('activeAvatar').style.background = active.avatarColor || '#f97316';
+        document.getElementById('activeProfileName').textContent = active.name;
+        document.getElementById('activeProfileLevelText').textContent = `Level ${lvl.level}`;
+
+        document.getElementById('statTotalScore').textContent = (active.totalScore || 0).toLocaleString();
+        document.getElementById('statGamesPlayed').textContent = active.gamesPlayed || 0;
+
+        const bestValues = Object.values(active.bestScores || {});
+        const maxBest = bestValues.length ? Math.max(...bestValues) : 0;
+        document.getElementById('statBestGame').textContent = `${maxBest} ball`;
+
+        renderProfileLeaderboard();
+
+        document.getElementById('profileHistoryTitle').textContent = `${active.name} — O'yin tarixi`;
+        const historyList = document.getElementById('profileHistoryList');
+        const history = active.history || [];
 
         if (history.length === 0) {
-          listEl.innerHTML = `<div class="empty-history">Hozircha o'yinlar tarixi bo'sh.</div>`;
-          return;
-        }
-
-        listEl.innerHTML = history.map(item => `
-          <div class="history-item">
-            <div>
-              <span class="history-game">${item.game}</span>
-              <span class="history-meta">${item.details || "Yakunlangan o'yin"}</span>
+          historyList.innerHTML = `<div class="empty-history">Ushbu profilda hali o'yinlar o'ynalmagan.</div>`;
+        } else {
+          historyList.innerHTML = history.map(item => `
+            <div class="history-item">
+              <div>
+                <span class="history-game">${item.game}</span>
+                <span class="history-meta">${item.details || "Yakunlangan o'yin"}</span>
+              </div>
+              <div class="history-right">
+                <span class="history-points">+${item.points} ball</span>
+                <span class="history-date">${formatPlayedDate(item.playedAt)}</span>
+              </div>
             </div>
-            <div class="history-right">
-              <span class="history-points">+${item.points} ball</span>
-              <span class="history-date">${formatPlayedDate(item.playedAt)}</span>
-            </div>
-          </div>
-        `).join('');
-      }
-
-      function openTopModal() {
-        renderTopModalContent();
-        document.getElementById('topModal').style.display = 'flex';
-        registerModalBack(closeTopModal);
-      }
-
-      function closeTopModal(fromPopstate = false) {
-        document.getElementById('topModal').style.display = 'none';
-        unregisterModalBack(closeTopModal, fromPopstate);
-      }
-
-      function openHistoryModal() {
-        renderHistoryModalContent();
-        document.getElementById('historyModal').style.display = 'flex';
-        registerModalBack(closeHistoryModal);
-      }
-
-      function closeHistoryModal(fromPopstate = false) {
-        document.getElementById('historyModal').style.display = 'none';
-        unregisterModalBack(closeHistoryModal, fromPopstate);
-      }
-
-      function showScoreToast(text) {
-        const toast = document.getElementById('scoreToast');
-        toast.textContent = text;
-        toast.style.display = 'flex';
-        clearTimeout(window._toastTimer);
-        window._toastTimer = setTimeout(() => {
-          toast.style.display = 'none';
-        }, 3500);
-      }
-
-      window.addEventListener('message', (event) => {
-        const data = event.data;
-        if (!data || data.type !== 'GAME_FINISHED') return;
-        const result = recordGameResult({
-          game: data.game,
-          points: data.points,
-          details: data.details
-        });
-        if (result) {
-          renderProfileSummary();
-          renderGames();
-          showScoreToast(`+${result.entry.points} ball (${data.game}) — ${result.profile.name}`);
+          `).join('');
         }
-      });
+      }
 
-      
       // --- TELEFON / BRAUZER ORQAGA (<) TUGMASI BOSHQARUVI ---
       let modalBackStack = [];
 
@@ -1412,78 +951,173 @@
         }
       });
 
-      function openModal(index) {
-        const game = defaultGames[index];
-        activeGameUrl = game.url;
-        activeGameTitle = game.title;
-
-        document.getElementById('modalTitle').textContent = game.title;
-        document.getElementById('modalIcon').src = game.icon;
-        
-        document.getElementById('modalDate').innerHTML = `
-          <svg class="modal-date-icon" viewBox="0 0 24 24">
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-            <line x1="16" y1="2" x2="16" y2="6"></line>
-            <line x1="8" y1="2" x2="8" y2="6"></line>
-            <line x1="3" y1="10" x2="21" y2="10"></line>
-          </svg>
-          <span>Yaratilgan: ${game.date}</span>
-        `;
-        
-        document.getElementById('modalDesc').textContent = game.description;
-        document.getElementById('gameModal').style.display = 'flex';
-        registerModalBack(closeModal);
+      function openTopModal() {
+        const { top10, myRank } = getLeaderboardData();
+        document.getElementById('topModalRankPill').textContent = myRank ? `Siz ${myRank} - o'rindasiz` : "O'rningiz aniqlanmoqda";
+        const listEl = document.getElementById('topModalList');
+        if (top10.length === 0) {
+          listEl.innerHTML = `<div class="empty-history">Reytingda hali ishtirokchilar yo'q.</div>`;
+        } else {
+          listEl.innerHTML = top10.map(item => {
+            const rankClass = item.rank === 1 ? 'top1' : item.rank === 2 ? 'top2' : item.rank === 3 ? 'top3' : '';
+            return `
+              <div class="lb-row ${item.isCurrentUser ? 'me' : ''}">
+                <div class="lb-left">
+                  <div class="lb-rank ${rankClass}">${item.rank}</div>
+                  <div class="lb-avatar" style="background:${item.avatarColor}">${(item.name || 'U').charAt(0).toUpperCase()}</div>
+                  <div style="min-width:0;">
+                    <div class="lb-name">${item.name} ${item.isCurrentUser ? '(Siz)' : ''}</div>
+                    <div class="lb-games">Level ${item.level} · ${item.gamesPlayed} ta o'yin</div>
+                  </div>
+                </div>
+                <div class="lb-score">${item.totalScore.toLocaleString()} ball</div>
+              </div>
+            `;
+          }).join('');
+        }
+        document.getElementById('topModal').style.display = 'flex';
+        registerModalBack(closeTopModal);
       }
 
-      function closeModal(fromPopstate = false) {
-        document.getElementById('gameModal').style.display = 'none';
-        unregisterModalBack(closeModal, fromPopstate);
+      function closeTopModal(fromPopstate = false) {
+        document.getElementById('topModal').style.display = 'none';
+        unregisterModalBack(closeTopModal, fromPopstate);
       }
 
-      function closeGamePlayModal(fromPopstate = false) {
-        document.getElementById('gamePlayModal').style.display = 'none';
-        document.getElementById('gameIframe').src = '';
-        renderProfileSummary();
-        renderGames();
-        unregisterModalBack(closeGamePlayModal, fromPopstate);
+      function openHistoryModal() {
+        const active = getAuthenticatedProfile();
+        if (!active) return;
+        document.getElementById('historyModalTitle').textContent = `${active.name} — O'yin tarixi`;
+        const listEl = document.getElementById('historyModalList');
+        const history = active.history || [];
+
+        if (history.length === 0) {
+          listEl.innerHTML = `<div class="empty-history">Hozircha o'yinlar tarixi bo'sh.</div>`;
+        } else {
+          listEl.innerHTML = history.map(item => `
+            <div class="history-item">
+              <div>
+                <span class="history-game">${item.game}</span>
+                <span class="history-meta">${item.details || "Yakunlangan o'yin"}</span>
+              </div>
+              <div class="history-right">
+                <span class="history-points">+${item.points} ball</span>
+                <span class="history-date">${formatPlayedDate(item.playedAt)}</span>
+              </div>
+            </div>
+          `).join('');
+        }
+        document.getElementById('historyModal').style.display = 'flex';
+        registerModalBack(closeHistoryModal);
       }
+
+      function closeHistoryModal(fromPopstate = false) {
+        document.getElementById('historyModal').style.display = 'none';
+        unregisterModalBack(closeHistoryModal, fromPopstate);
+      }
+
+      function openSettingsModal() {
+        const active = getAuthenticatedProfile();
+        if (!active) return;
+        const { myRank } = getLeaderboardData();
+
+        document.getElementById('settingsCreatedDate').textContent = formatPlayedDate(active.createdAt);
+        document.getElementById('settingsRankValue').textContent = myRank ? `${myRank} - o'rin` : '-';
+        document.getElementById('settingsNameInput').value = active.name;
+        document.getElementById('settingsCurrentPass').value = '';
+        document.getElementById('settingsNewPass').value = '';
+        const fb = document.getElementById('settingsFeedback');
+        fb.textContent = '';
+        fb.className = 'settings-feedback';
+
+        settingsSelectedColor = active.avatarColor || '#f97316';
+        document.querySelectorAll('#settingsColorPicker .color-swatch').forEach(btn => {
+          btn.classList.toggle('selected', btn.dataset.color === settingsSelectedColor);
+        });
+
+        document.getElementById('settingsModal').style.display = 'flex';
+        registerModalBack(closeSettingsModal);
+      }
+
+      function closeSettingsModal(fromPopstate = false) {
+        document.getElementById('settingsModal').style.display = 'none';
+        unregisterModalBack(closeSettingsModal, fromPopstate);
+      }
+
+      document.getElementById('settingsColorPicker').addEventListener('click', (e) => {
+        const btn = e.target.closest('.color-swatch');
+        if (!btn) return;
+        document.querySelectorAll('#settingsColorPicker .color-swatch').forEach(el => el.classList.remove('selected'));
+        btn.classList.add('selected');
+        settingsSelectedColor = btn.dataset.color;
+      });
+
+      document.getElementById('settingsForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fb = document.getElementById('settingsFeedback');
+        const newName = document.getElementById('settingsNameInput').value;
+        const currentPassword = document.getElementById('settingsCurrentPass').value;
+        const newPassword = document.getElementById('settingsNewPass').value;
+
+        const res = updateActiveProfileSettings({
+          newName,
+          newColor: settingsSelectedColor,
+          currentPassword,
+          newPassword
+        });
+
+        if (!res.ok) {
+          fb.textContent = res.error;
+          fb.className = 'settings-feedback error';
+          return;
+        }
+
+        document.getElementById('settingsCurrentPass').value = '';
+        document.getElementById('settingsNewPass').value = '';
+        fb.textContent = "Sozlamalar muvaffaqiyatli saqlandi!";
+        fb.className = 'settings-feedback success';
+        renderProfilePage();
+      });
+
+      document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+        if (confirm("Barcha ballaringiz va o'yin tarixingiz nolga tushirilsinmi?")) {
+          clearActiveProfileHistory();
+          renderProfilePage();
+          const fb = document.getElementById('settingsFeedback');
+          fb.textContent = "O'yin tarixi va ballar tozalandi.";
+          fb.className = 'settings-feedback success';
+        }
+      });
+
+      document.getElementById('deleteMyProfileBtn').addEventListener('click', () => {
+        const active = getAuthenticatedProfile();
+        if (!active) return;
+
+        let pass = '';
+        if (active.passwordHash) {
+          pass = prompt(`"${active.name}" profilini butunlay o'chirish uchun parolingizni kiriting:`);
+          if (pass === null) return;
+        } else if (!confirm("Profil o'chirilsinmi?")) {
+          return;
+        }
+
+        const res = deleteProfile(active.id, pass);
+        if (!res.ok) {
+          alert(res.error);
+          return;
+        }
+        window.location.href = 'index.html';
+      });
 
       function closeModalOnOutside(event, modalId) {
         if (event.target.id === modalId) {
-          if (modalId === 'gameModal') closeModal();
-          if (modalId === 'gamePlayModal') closeGamePlayModal();
+          if (modalId === 'settingsModal') closeSettingsModal();
           if (modalId === 'topModal') closeTopModal();
           if (modalId === 'historyModal') closeHistoryModal();
         }
       }
 
-      function launchGameFromModal() {
-        const profile = getAuthenticatedProfile();
-        if (!profile) {
-          checkAuthAndBoot();
-          return;
-        }
-        if (!activeGameUrl) {
-          alert("Iltimos, o'yin havolasini kiriting!");
-          return;
-        }
-        closeModal();
-        
-        const gamePlayModal = document.getElementById('gamePlayModal');
-        const gameIframe = document.getElementById('gameIframe');
-        document.getElementById('gameModalTitle').textContent = `${activeGameTitle} · ${profile.name}`;
-        gameIframe.src = activeGameUrl;
-        gamePlayModal.style.display = 'flex';
-        registerModalBack(closeGamePlayModal);
-      }
-
-      document.getElementById('launchBtn').addEventListener('click', launchGameFromModal);
-
-      window.addEventListener('storage', () => {
-        checkAuthAndBoot();
-      });
-
-      checkAuthAndBoot();
+      renderProfilePage();
     </script>
   </body>
 </html>
