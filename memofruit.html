@@ -494,6 +494,7 @@
         let seconds = 0;
         let gameStarted = false;
         let timeoutId = null;
+        let resultReported = false;
 
         function shuffle(array) {
             for (let i = array.length - 1; i > 0; i--) {
@@ -667,6 +668,8 @@
         }
 
         function reportMemoResult(points, details) {
+            if (resultReported) return;
+            resultReported = true;
             const payload = {
                 type: 'GAME_FINISHED',
                 game: 'MemoFruit',
@@ -697,6 +700,7 @@
         }
 
         function resetGame() {
+            resultReported = false;
             if (timeoutId) {
                 clearTimeout(timeoutId);
                 timeoutId = null;
@@ -721,6 +725,7 @@
         }
 
         function initGame() {
+            resultReported = false;
             cards = buildCardData();
             renderBoard();
             updateStats();
