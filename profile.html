@@ -918,6 +918,40 @@
         }
       }
 
+      
+      // --- TELEFON / BRAUZER ORQAGA (<) TUGMASI BOSHQARUVI ---
+      let modalBackStack = [];
+
+      function registerModalBack(closeFn) {
+        if (!modalBackStack.includes(closeFn)) {
+          modalBackStack.push(closeFn);
+          try {
+            history.pushState({ modalOverlay: true, idx: modalBackStack.length }, '');
+          } catch (e) {}
+        }
+      }
+
+      function unregisterModalBack(closeFn, fromPopstate = false) {
+        const pos = modalBackStack.indexOf(closeFn);
+        if (pos !== -1) {
+          modalBackStack.splice(pos, 1);
+          if (!fromPopstate && history.state && history.state.modalOverlay) {
+            try {
+              history.back();
+            } catch (e) {}
+          }
+        }
+      }
+
+      window.addEventListener('popstate', () => {
+        if (modalBackStack.length > 0) {
+          const fn = modalBackStack.pop();
+          try {
+            fn(true);
+          } catch (e) {}
+        }
+      });
+
       function openTopModal() {
         const { top10, myRank } = getLeaderboardData();
         document.getElementById('topModalRankPill').textContent = myRank ? `Siz ${myRank} - o'rindasiz` : "O'rningiz aniqlanmoqda";
@@ -943,10 +977,12 @@
           }).join('');
         }
         document.getElementById('topModal').style.display = 'flex';
+        registerModalBack(closeTopModal);
       }
 
-      function closeTopModal() {
+      function closeTopModal(fromPopstate = false) {
         document.getElementById('topModal').style.display = 'none';
+        unregisterModalBack(closeTopModal, fromPopstate);
       }
 
       function openHistoryModal() {
@@ -973,10 +1009,12 @@
           `).join('');
         }
         document.getElementById('historyModal').style.display = 'flex';
+        registerModalBack(closeHistoryModal);
       }
 
-      function closeHistoryModal() {
+      function closeHistoryModal(fromPopstate = false) {
         document.getElementById('historyModal').style.display = 'none';
+        unregisterModalBack(closeHistoryModal, fromPopstate);
       }
 
       function openSettingsModal() {
@@ -999,10 +1037,12 @@
         });
 
         document.getElementById('settingsModal').style.display = 'flex';
+        registerModalBack(closeSettingsModal);
       }
 
-      function closeSettingsModal() {
+      function closeSettingsModal(fromPopstate = false) {
         document.getElementById('settingsModal').style.display = 'none';
+        unregisterModalBack(closeSettingsModal, fromPopstate);
       }
 
       document.getElementById('settingsColorPicker').addEventListener('click', (e) => {
