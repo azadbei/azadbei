@@ -4,25 +4,20 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Profil — Azadbei</title>
-    <script src="storage.js?v=14"></script>
+    <script src="storage.js?v=21"></script>
     <style>
       :root {
         --bg: #0b1020;
-        --panel: rgba(17, 24, 39, 0.9);
-        --card: rgba(15, 23, 42, 0.9);
+        --card: rgba(15, 23, 42, 0.94);
+        --subcard: rgba(255, 255, 255, 0.03);
         --muted: #94a3b8;
         --text: #e2e8f0;
         --primary: #f97316;
+        --primary-dark: #ea580c;
         --border: rgba(148, 163, 184, 0.2);
       }
 
-      * {
-        box-sizing: border-box;
-      }
-
-      html {
-        scroll-behavior: smooth;
-      }
+      * { box-sizing: border-box; }
 
       body {
         margin: 0;
@@ -34,62 +29,277 @@
         flex-direction: column;
       }
 
-      /* --- HEADER --- */
       .topbar {
         width: 100%;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        background: rgba(11, 16, 32, 0.85);
+        background: rgba(11, 16, 32, 0.88);
         border-bottom: 1px solid var(--border);
-        padding: 12px 20px;
+        padding: 10px 16px;
         position: sticky;
         top: 0;
         z-index: 100;
         backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
       }
 
       .brand {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
         font-weight: 700;
-        font-size: 18px;
+        font-size: 16px;
         color: #fff;
-        letter-spacing: -0.02em;
-        font-family: 'Space Grotesk', Arial, sans-serif;
       }
 
       .brand .dot {
-        width: 10px;
-        height: 10px;
+        width: 9px;
+        height: 9px;
         border-radius: 3px;
         background: var(--primary);
         transform: rotate(45deg);
       }
 
-      .settings-pill-btn {
+      .header-home-btn {
         display: inline-flex;
         align-items: center;
-        gap: 7px;
-        padding: 7px 13px;
+        gap: 5px;
+        padding: 6px 11px;
         border-radius: 999px;
-        border: 1px solid rgba(249, 115, 22, 0.4);
-        background: rgba(249, 115, 22, 0.14);
-        color: #ffedd5;
-        font-size: 0.78rem;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text);
+        text-decoration: none;
+        font-size: 0.74rem;
         font-weight: 700;
-        cursor: pointer;
-        transition: background 0.2s, border-color 0.2s;
       }
 
-      .settings-pill-btn:hover {
-        background: rgba(249, 115, 22, 0.24);
+      .container {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 14px 12px 76px;
+        flex: 1;
+        width: 100%;
+      }
+
+      .player-card {
+        background: linear-gradient(145deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.96));
+        border: 1px solid rgba(249, 115, 22, 0.35);
+        border-radius: 18px;
+        padding: 15px;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+        margin-bottom: 12px;
+      }
+
+      .player-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .player-identity {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-width: 0;
+      }
+
+      .player-avatar {
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        background: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: #fff;
+        flex-shrink: 0;
+      }
+
+      .player-identity h2 {
+        margin: 0 0 3px;
+        font-size: 1.1rem;
+        color: #fff;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .level-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgba(249, 115, 22, 0.14);
+        border: 1px solid rgba(249, 115, 22, 0.32);
+        font-size: 0.7rem;
+        color: #fdba74;
+        font-weight: 700;
+      }
+
+      .play-shortcut-btn {
+        padding: 8px 12px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: #fff;
+        font-weight: 700;
+        font-size: 0.76rem;
+        text-decoration: none;
+        flex-shrink: 0;
+      }
+
+      .player-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .stat-box {
+        background: var(--subcard);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        padding: 9px 6px;
+        border-radius: 12px;
+        text-align: center;
+      }
+
+      .stat-box strong {
+        display: block;
+        font-size: 0.96rem;
+        color: var(--primary);
+        margin-bottom: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .stat-box span {
+        display: block;
+        font-size: 0.65rem;
+        color: var(--muted);
+        line-height: 1.2;
+      }
+
+      .settings-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 16px;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.26);
+      }
+
+      .settings-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding-bottom: 10px;
+        margin-bottom: 12px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .settings-header h3 {
+        margin: 0;
+        font-size: 0.98rem;
+        color: #fff;
+      }
+
+      .meta-inline {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.68rem;
+        color: var(--muted);
+        flex-wrap: wrap;
+      }
+
+      .meta-chip {
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        color: #cbd5e1;
+        font-weight: 600;
+      }
+
+      .compact-section {
+        background: var(--subcard);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 13px;
+        padding: 12px;
+        margin-bottom: 10px;
+      }
+
+      .settings-field { margin-bottom: 10px; }
+      .settings-field:last-child { margin-bottom: 0; }
+
+      .settings-field label {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.72rem;
+        color: var(--muted);
+        margin-bottom: 5px;
+        font-weight: 600;
+      }
+
+      .settings-field label small {
+        font-size: 0.66rem;
+        color: #94a3b8;
+        font-weight: 400;
+      }
+
+      .name-edit-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .settings-input {
+        width: 100%;
+        padding: 9px 11px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: rgba(11, 16, 32, 0.9);
+        color: #fff;
+        font-size: 0.85rem;
+        outline: none;
+      }
+
+      .settings-input[readonly] {
+        opacity: 0.75;
+        cursor: default;
+        background: rgba(11, 16, 32, 0.5);
+      }
+
+      .settings-input:not([readonly]):focus {
         border-color: var(--primary);
       }
 
-      .settings-pill-btn svg {
+      .pencil-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .pencil-btn:hover, .pencil-btn.editing {
+        border-color: rgba(249, 115, 22, 0.5);
+        background: rgba(249, 115, 22, 0.16);
+        color: #fed7aa;
+      }
+
+      .pencil-btn svg {
         width: 15px;
         height: 15px;
         stroke: currentColor;
@@ -99,145 +309,87 @@
         stroke-linejoin: round;
       }
 
-      .container {
-        max-width: 820px;
-        margin: 0 auto;
-        padding: 24px 16px 76px;
-        flex: 1;
-        width: 100%;
-      }
-
-      /* --- PLAYER PROFILE CARD --- */
-      .player-card {
-        background: linear-gradient(145deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.95));
-        border: 1px solid rgba(249, 115, 22, 0.35);
-        border-radius: 20px;
-        padding: 24px;
-        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
-        margin-bottom: 18px;
-      }
-
-      .player-top {
+      .color-row {
         display: flex;
+        align-items: center;
         justify-content: space-between;
-        align-items: center;
-        gap: 16px;
-        flex-wrap: wrap;
-        margin-bottom: 18px;
+        gap: 10px;
       }
 
-      .player-identity {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-      }
-
-      .player-avatar {
-        width: 58px;
-        height: 58px;
-        border-radius: 16px;
-        background: var(--primary);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.5rem;
-        font-weight: 800;
-        color: #fff;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-        flex-shrink: 0;
-      }
-
-      .player-identity h2 {
-        margin: 0 0 4px;
-        font-size: 1.35rem;
-      }
-
-      .player-identity span {
-        font-size: 0.82rem;
-        color: #fdba74;
+      .color-row-label {
+        font-size: 0.73rem;
+        color: var(--muted);
         font-weight: 600;
       }
 
-      .player-actions {
+      .color-picker {
         display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-      }
-
-      .player-stats {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 10px;
-      }
-
-      .stat-box {
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.06);
-        padding: 12px 10px;
-        border-radius: 12px;
-        text-align: center;
-      }
-
-      .stat-box strong {
-        display: block;
-        font-size: 1.15rem;
-        color: var(--primary);
-        margin-bottom: 3px;
-      }
-
-      .stat-box span {
-        font-size: 0.72rem;
-        color: var(--muted);
-      }
-
-      /* --- SECTIONS --- */
-      .info-section {
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 18px;
-        padding: 20px 24px;
-        margin-bottom: 16px;
-      }
-
-      .section-head {
-        display: flex;
-        justify-content: space-between;
         align-items: center;
-        gap: 10px;
-        margin-bottom: 14px;
-        flex-wrap: wrap;
+        gap: 8px;
       }
 
-      .section-head h3 {
-        margin: 0;
-        font-size: 1.08rem;
+      .color-swatch {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 2px solid transparent;
+        cursor: pointer;
+      }
+
+      .color-swatch.selected {
+        border-color: #fff;
+        transform: scale(1.15);
+      }
+
+      .pass-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
       }
 
       .primary-btn {
-        padding: 11px 18px;
-        border-radius: 12px;
+        width: 100%;
+        padding: 10px 14px;
+        border-radius: 11px;
         border: none;
-        background: linear-gradient(135deg, var(--primary), #ea580c);
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
         color: #fff;
         font-weight: 700;
-        font-size: 0.88rem;
+        font-size: 0.84rem;
         cursor: pointer;
-        text-decoration: none;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
+      }
+
+      .settings-feedback {
+        font-size: 0.76rem;
+        min-height: 16px;
+        margin: 4px 0 8px;
+        font-weight: 600;
+      }
+
+      .settings-feedback.error { color: #f87171; }
+      .settings-feedback.success { color: #4ade80; }
+
+      .danger-actions {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
       }
 
       .ghost-btn {
-        padding: 9px 14px;
-        border-radius: 10px;
+        padding: 8px 6px;
+        border-radius: 9px;
         border: 1px solid var(--border);
         background: rgba(255, 255, 255, 0.04);
         color: var(--text);
-        font-size: 0.82rem;
-        font-weight: 600;
+        font-size: 0.72rem;
+        font-weight: 700;
         cursor: pointer;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .ghost-btn.danger {
@@ -246,157 +398,6 @@
         background: rgba(239, 68, 68, 0.08);
       }
 
-      /* --- UMUMIY REYTING (TOP 10) --- */
-      .my-rank-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 5px 12px;
-        border-radius: 999px;
-        background: rgba(249, 115, 22, 0.14);
-        border: 1px solid rgba(249, 115, 22, 0.35);
-        color: #fed7aa;
-        font-size: 0.8rem;
-        font-weight: 700;
-      }
-
-      .leaderboard-list, .history-list {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        text-align: left;
-      }
-
-      .lb-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        padding: 10px 14px;
-        border-radius: 12px;
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.05);
-      }
-
-      .lb-row.me {
-        border-color: rgba(249, 115, 22, 0.45);
-        background: rgba(249, 115, 22, 0.1);
-      }
-
-      .lb-left {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        min-width: 0;
-      }
-
-      .lb-rank {
-        width: 28px;
-        height: 28px;
-        border-radius: 8px;
-        background: rgba(255, 255, 255, 0.06);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 800;
-        font-size: 0.82rem;
-        color: var(--muted);
-        flex-shrink: 0;
-      }
-
-      .lb-rank.top1 { background: rgba(250, 204, 21, 0.2); color: #fde047; }
-      .lb-rank.top2 { background: rgba(203, 213, 225, 0.2); color: #e2e8f0; }
-      .lb-rank.top3 { background: rgba(251, 146, 60, 0.2); color: #fdba74; }
-
-      .lb-avatar {
-        width: 32px;
-        height: 32px;
-        border-radius: 9px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 800;
-        font-size: 0.85rem;
-        color: #fff;
-        flex-shrink: 0;
-      }
-
-      .lb-name {
-        font-weight: 700;
-        font-size: 0.92rem;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-
-      .lb-games {
-        font-size: 0.74rem;
-        color: var(--muted);
-      }
-
-      .lb-score {
-        font-weight: 800;
-        font-size: 0.9rem;
-        color: #fdba74;
-        flex-shrink: 0;
-      }
-
-      .history-item {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        padding: 12px 14px;
-        border-radius: 12px;
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.05);
-      }
-
-      .history-game {
-        font-weight: 700;
-        font-size: 0.92rem;
-        display: block;
-        margin-bottom: 2px;
-      }
-
-      .history-meta {
-        font-size: 0.78rem;
-        color: var(--muted);
-      }
-
-      .history-right {
-        text-align: right;
-        flex-shrink: 0;
-      }
-
-      .history-points {
-        display: inline-block;
-        font-weight: 800;
-        font-size: 0.85rem;
-        color: #4ade80;
-        background: rgba(34, 197, 94, 0.12);
-        border: 1px solid rgba(34, 197, 94, 0.3);
-        padding: 4px 10px;
-        border-radius: 999px;
-      }
-
-      .history-date {
-        display: block;
-        font-size: 0.7rem;
-        color: var(--muted);
-        margin-top: 4px;
-      }
-
-      .empty-history {
-        text-align: center;
-        padding: 20px;
-        color: var(--muted);
-        font-size: 0.86rem;
-        border: 1px dashed rgba(148, 163, 184, 0.25);
-        border-radius: 12px;
-      }
-
-      /* --- FOOTER --- */
       footer {
         width: 100%;
         background: rgba(11, 16, 32, 0.98);
@@ -425,7 +426,6 @@
         text-decoration: none;
         color: var(--muted);
         gap: 2px;
-        transition: color 0.2s ease;
         cursor: pointer;
         background: none;
         border: none;
@@ -452,7 +452,6 @@
         color: var(--primary);
       }
 
-      /* --- MODALLAR --- */
       .modal-overlay {
         position: fixed;
         top: 0; left: 0; width: 100%; height: 100%;
@@ -468,7 +467,7 @@
 
       .modal-content {
         background: #111827;
-        padding: 24px;
+        padding: 22px;
         border-radius: 20px;
         width: 100%;
         max-width: 480px;
@@ -477,10 +476,6 @@
         border: 1px solid var(--border);
         box-shadow: 0 25px 50px rgba(0,0,0,0.6);
         text-align: center;
-      }
-
-      .settings-modal-content {
-        text-align: left;
       }
 
       .close-btn {
@@ -496,178 +491,163 @@
         justify-content: space-between;
         align-items: center;
         gap: 8px;
-        margin-bottom: 14px;
+        margin-bottom: 12px;
         padding-right: 22px;
         flex-wrap: wrap;
         text-align: left;
       }
 
-      .modal-head-row h2 {
-        margin: 0;
-        font-size: 1.2rem;
-      }
+      .modal-head-row h2 { margin: 0; font-size: 1.15rem; }
 
-      .modal-title {
-        font-size: 1.25rem;
-        margin: 0 0 6px;
-        display: flex;
+      .my-rank-pill {
+        display: inline-flex;
         align-items: center;
-        gap: 8px;
-      }
-
-      .modal-desc {
-        color: var(--muted);
-        font-size: 0.88rem;
-        margin-bottom: 16px;
-        line-height: 1.4;
-      }
-
-      .settings-meta-box {
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.07);
-        border-radius: 12px;
-        padding: 12px 14px;
-        margin-bottom: 14px;
-        font-size: 0.84rem;
-        display: flex;
-        flex-direction: column;
         gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(249, 115, 22, 0.14);
+        border: 1px solid rgba(249, 115, 22, 0.35);
+        color: #fed7aa;
+        font-size: 0.76rem;
+        font-weight: 700;
       }
 
-      .settings-meta-row {
-        display: flex;
-        justify-content: space-between;
-        color: var(--muted);
-      }
-
-      .settings-meta-row strong {
-        color: var(--text);
-      }
-
-      .settings-form {
-        display: flex;
-        flex-direction: column;
-        gap: 11px;
-      }
-
-      .settings-field label {
-        display: block;
-        font-size: 0.78rem;
-        color: var(--muted);
-        margin-bottom: 4px;
-        font-weight: 600;
-      }
-
-      .settings-input {
-        width: 100%;
-        padding: 10px 12px;
-        border-radius: 11px;
-        border: 1px solid var(--border);
-        background: rgba(11, 16, 32, 0.9);
-        color: #fff;
-        font-size: 0.9rem;
-        outline: none;
-      }
-
-      .settings-input:focus {
-        border-color: var(--primary);
-      }
-
-      .color-picker {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-
-      .color-swatch {
-        width: 28px;
-        height: 28px;
-        border-radius: 50%;
-        border: 2px solid transparent;
-        cursor: pointer;
-      }
-
-      .color-swatch.selected {
-        border-color: #fff;
-        transform: scale(1.12);
-      }
-
-      .settings-feedback {
-        font-size: 0.82rem;
-        min-height: 18px;
-      }
-
-      .settings-feedback.error { color: #f87171; }
-      .settings-feedback.success { color: #4ade80; }
-
-      .settings-danger-zone {
-        margin-top: 16px;
-        padding-top: 14px;
-        border-top: 1px solid var(--border);
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-      }
-
-      .settings-danger-row {
+      .lb-tabs {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 5px;
+        margin-bottom: 10px;
+        background: rgba(255, 255, 255, 0.03);
+        padding: 4px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
       }
 
-      .launch-btn {
-        width: 100%;
-        padding: 12px;
-        background: linear-gradient(135deg, var(--primary), #ea580c);
-        color: white;
-        border: none;
-        border-radius: 12px;
-        font-size: 0.95rem;
+      .lb-tab-btn {
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--muted);
+        padding: 6px 4px;
+        border-radius: 8px;
+        font-size: 0.72rem;
         font-weight: 700;
         cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
-      @media (max-width: 540px) {
-        .player-stats {
-          grid-template-columns: 1fr;
-        }
-        .settings-danger-row {
-          grid-template-columns: 1fr;
-        }
+      .lb-tab-btn.active {
+        background: rgba(249, 115, 22, 0.18);
+        border-color: rgba(249, 115, 22, 0.42);
+        color: #fed7aa;
+      }
+
+      .lb-subnote {
+        font-size: 0.73rem;
+        color: var(--muted);
+        text-align: left;
+        margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .leaderboard-list, .history-list {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        text-align: left;
+        max-height: 54vh;
+        overflow-y: auto;
+        padding-right: 2px;
+      }
+
+      .lb-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 12px;
+        border-radius: 11px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      .lb-row.me {
+        border-color: rgba(249, 115, 22, 0.45);
+        background: rgba(249, 115, 22, 0.1);
+      }
+
+      .lb-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+
+      .lb-rank {
+        width: 26px; height: 26px; border-radius: 7px;
+        background: rgba(255, 255, 255, 0.06);
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 800; font-size: 0.78rem; color: var(--muted); flex-shrink: 0;
+      }
+
+      .lb-rank.top1 { background: rgba(250, 204, 21, 0.2); color: #fde047; }
+      .lb-rank.top2 { background: rgba(203, 213, 225, 0.2); color: #e2e8f0; }
+      .lb-rank.top3 { background: rgba(251, 146, 60, 0.2); color: #fdba74; }
+
+      .lb-avatar {
+        width: 30px; height: 30px; border-radius: 8px;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 800; font-size: 0.8rem; color: #fff; flex-shrink: 0;
+      }
+
+      .lb-name { font-weight: 700; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .lb-games { font-size: 0.71rem; color: var(--muted); }
+      .lb-score { font-weight: 800; font-size: 0.86rem; color: #fdba74; flex-shrink: 0; }
+
+      .history-item {
+        display: flex; justify-content: space-between; align-items: center; gap: 10px;
+        padding: 10px 12px; border-radius: 11px;
+        background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      .history-game { font-weight: 700; font-size: 0.88rem; display: block; margin-bottom: 2px; }
+      .history-meta { font-size: 0.74rem; color: var(--muted); }
+      .history-right { text-align: right; flex-shrink: 0; }
+
+      .history-points {
+        display: inline-block; font-weight: 800; font-size: 0.8rem; color: #4ade80;
+        background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.3);
+        padding: 3px 9px; border-radius: 999px;
+      }
+
+      .history-date { display: block; font-size: 0.68rem; color: var(--muted); margin-top: 3px; }
+
+      .empty-history {
+        text-align: center; padding: 18px; color: var(--muted); font-size: 0.84rem;
+        border: 1px dashed rgba(148, 163, 184, 0.25); border-radius: 12px;
+      }
+
+      @media (max-width: 460px) {
+        .pass-grid { grid-template-columns: 1fr; }
+        .settings-header { flex-direction: column; align-items: flex-start; }
       }
     </style>
   </head>
   <body>
-    <!-- Header -->
     <header class="topbar">
       <div class="brand"><span class="dot"></span> azadbei.dev</div>
-      <button type="button" class="settings-pill-btn" onclick="openSettingsModal()">
-        <svg viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-        </svg>
-        <span>Akkaunt sozlamalari</span>
-      </button>
+      <a href="index.html" class="header-home-btn">← Bosh sahifa</a>
     </header>
 
     <div class="container">
-      <!-- FAOL O'YINCHI PROFILI VA BALLARI -->
-      <div class="player-card">
+      <section class="player-card">
         <div class="player-top">
           <div class="player-identity">
             <div class="player-avatar" id="activeAvatar">A</div>
-            <div>
+            <div style="min-width:0;">
               <h2 id="activeProfileName">Profil</h2>
-              <span id="activeProfileLevelText">Level 1</span>
+              <span class="level-badge" id="activeProfileLevelText">Level 1</span>
             </div>
           </div>
-          <div class="player-actions">
-            <a href="index.html#games" class="primary-btn">O'yinlarga o'tish →</a>
-          </div>
+          <a href="index.html#games" class="play-shortcut-btn">O'yinlar →</a>
         </div>
 
         <div class="player-stats">
@@ -684,27 +664,81 @@
             <span>Eng yuqori rekord</span>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- UMUMIY REYTING (TOP 10) -->
-      <div class="info-section">
-        <div class="section-head">
-          <h3>Umumiy reyting (Top 10)</h3>
-          <span class="my-rank-pill" id="profileMyRankPill">Siz 1 - o'rindasiz</span>
+      <section class="settings-card" id="account-settings">
+        <div class="settings-header">
+          <h3>Akkaunt sozlamalari</h3>
+          <div class="meta-inline">
+            <span class="meta-chip" id="settingsCreatedDate">-</span>
+            <span class="meta-chip" id="settingsRankValue">-</span>
+          </div>
         </div>
-        <div class="leaderboard-list" id="profileLeaderboardList"></div>
-      </div>
 
-      <!-- SHAXSIY O'YIN TARIXI -->
-      <div class="info-section">
-        <div class="section-head">
-          <h3 id="profileHistoryTitle">O'yin tarixi</h3>
+        <form id="settingsForm">
+          <div class="compact-section">
+            <div class="settings-field">
+              <label for="settingsNameInput">
+                <span>Akkaunt nomi</span>
+                <small>Ingliz harflari, min 4 belgi</small>
+              </label>
+              <div class="name-edit-row">
+                <input
+                  type="text"
+                  id="settingsNameInput"
+                  class="settings-input"
+                  minlength="4"
+                  maxlength="20"
+                  pattern="[A-Za-z0-9_]{4,20}"
+                  readonly
+                  required
+                />
+                <button type="button" class="pencil-btn" id="unlockNameEditBtn" title="Nomni tahrirlash" onclick="enableNameEditing()">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="settings-field">
+              <div class="color-row">
+                <span class="color-row-label">Avatar rangi</span>
+                <div class="color-picker" id="settingsColorPicker">
+                  <button type="button" class="color-swatch" data-color="#f97316" style="background:#f97316;"></button>
+                  <button type="button" class="color-swatch" data-color="#3b82f6" style="background:#3b82f6;"></button>
+                  <button type="button" class="color-swatch" data-color="#10b981" style="background:#10b981;"></button>
+                  <button type="button" class="color-swatch" data-color="#a855f7" style="background:#a855f7;"></button>
+                  <button type="button" class="color-swatch" data-color="#ec4899" style="background:#ec4899;"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="compact-section">
+            <div class="settings-field">
+              <label><span>Parolni yangilash (ixtiyoriy)</span></label>
+              <div class="pass-grid">
+                <input type="password" id="settingsCurrentPass" class="settings-input" placeholder="Joriy parol" />
+                <input type="password" id="settingsNewPass" class="settings-input" placeholder="Yangi parol (min 4)" minlength="4" />
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-feedback" id="settingsFeedback"></div>
+
+          <button type="submit" class="primary-btn">O'zgarishlarni saqlash</button>
+        </form>
+
+        <div class="danger-actions">
+          <button type="button" class="ghost-btn danger" id="clearHistoryBtn">Tarixni tozalash</button>
+          <button type="button" class="ghost-btn danger" id="deleteMyProfileBtn">Profilni o'chirish</button>
+          <button type="button" class="ghost-btn" onclick="handleLogout()">Chiqish</button>
         </div>
-        <div class="history-list" id="profileHistoryList"></div>
-      </div>
+      </section>
     </div>
 
-    <!-- Footer Navigatsiya -->
     <footer>
       <nav class="footer-nav">
         <a href="index.html" class="nav-item">
@@ -726,97 +760,47 @@
       </nav>
     </footer>
 
-    <!-- TOP REYTING MODALI -->
     <div id="topModal" class="modal-overlay" onclick="closeModalOnOutside(event, 'topModal')">
       <div class="modal-content">
         <span class="close-btn" onclick="closeTopModal()">&times;</span>
         <div class="modal-head-row">
-          <h2>Top reyting (1–10)</h2>
+          <h2>Reyting</h2>
           <span class="my-rank-pill" id="topModalRankPill">Siz 1 - o'rindasiz</span>
+        </div>
+        <div class="lb-tabs" id="topModalTabs">
+          <button type="button" class="lb-tab-btn active" data-cat="all" onclick="switchTopCategory('all')">Barchasi</button>
+          <button type="button" class="lb-tab-btn" data-cat="MemoFruit" onclick="switchTopCategory('MemoFruit')">MemoFruit</button>
+          <button type="button" class="lb-tab-btn" data-cat="Rangli Topishmoq" onclick="switchTopCategory('Rangli Topishmoq')">Rangli</button>
+          <button type="button" class="lb-tab-btn" data-cat="15 Puzzle" onclick="switchTopCategory('15 Puzzle')">15 Puzzle</button>
+        </div>
+        <div class="lb-subnote">
+          <span id="topModalCatLabel">Barcha profillar umumiy reytingi</span>
+          <span id="topModalCountLabel">0 ta profil</span>
         </div>
         <div class="leaderboard-list" id="topModalList"></div>
       </div>
     </div>
 
-    <!-- O'YIN TARIXI MODALI -->
     <div id="historyModal" class="modal-overlay" onclick="closeModalOnOutside(event, 'historyModal')">
       <div class="modal-content">
         <span class="close-btn" onclick="closeHistoryModal()">&times;</span>
         <div class="modal-head-row">
           <h2 id="historyModalTitle">O'yin tarixi</h2>
+          <span class="my-rank-pill" id="historyModalCountPill">0 / 10 ta o'yin</span>
+        </div>
+        <div class="lb-tabs" id="historyModalTabs">
+          <button type="button" class="lb-tab-btn active" data-hcat="all" onclick="switchHistoryCategory('all')">Barchasi</button>
+          <button type="button" class="lb-tab-btn" data-hcat="MemoFruit" onclick="switchHistoryCategory('MemoFruit')">MemoFruit</button>
+          <button type="button" class="lb-tab-btn" data-hcat="Rangli Topishmoq" onclick="switchHistoryCategory('Rangli Topishmoq')">Rangli</button>
+          <button type="button" class="lb-tab-btn" data-hcat="15 Puzzle" onclick="switchHistoryCategory('15 Puzzle')">15 Puzzle</button>
         </div>
         <div class="history-list" id="historyModalList"></div>
       </div>
     </div>
 
-    <!-- AKKAUNT SOZLAMALARI MODALI -->
-    <div id="settingsModal" class="modal-overlay" onclick="closeModalOnOutside(event, 'settingsModal')">
-      <div class="modal-content settings-modal-content">
-        <span class="close-btn" onclick="closeSettingsModal()">&times;</span>
-        <h2 class="modal-title">
-          <svg style="width:20px;height:20px;stroke:var(--primary);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-          </svg>
-          Akkaunt sozlamalari
-        </h2>
-        <p class="modal-desc">Profilingizga tegishli ma'lumotlar va boshqaruv amallari.</p>
-
-        <div class="settings-meta-box">
-          <div class="settings-meta-row">
-            <span>Ochilgan sana:</span>
-            <strong id="settingsCreatedDate">-</strong>
-          </div>
-          <div class="settings-meta-row">
-            <span>Reytingdagi o'rningiz:</span>
-            <strong id="settingsRankValue">-</strong>
-          </div>
-        </div>
-
-        <form id="settingsForm" class="settings-form">
-          <div class="settings-field">
-            <label for="settingsNameInput">Profil nomi</label>
-            <input type="text" id="settingsNameInput" class="settings-input" maxlength="28" required />
-          </div>
-
-          <div class="settings-field">
-            <label>Profil rangi</label>
-            <div class="color-picker" id="settingsColorPicker">
-              <button type="button" class="color-swatch" data-color="#f97316" style="background:#f97316;"></button>
-              <button type="button" class="color-swatch" data-color="#3b82f6" style="background:#3b82f6;"></button>
-              <button type="button" class="color-swatch" data-color="#10b981" style="background:#10b981;"></button>
-              <button type="button" class="color-swatch" data-color="#a855f7" style="background:#a855f7;"></button>
-              <button type="button" class="color-swatch" data-color="#ec4899" style="background:#ec4899;"></button>
-            </div>
-          </div>
-
-          <div class="settings-field">
-            <label for="settingsCurrentPass">Parolni o'zgartirish (ixtiyoriy — joriy parol)</label>
-            <input type="password" id="settingsCurrentPass" class="settings-input" placeholder="Joriy parolingiz" />
-          </div>
-
-          <div class="settings-field">
-            <label for="settingsNewPass">Yangi parol (kamida 4 belgi)</label>
-            <input type="password" id="settingsNewPass" class="settings-input" placeholder="Yangi parol kiriting" minlength="4" />
-          </div>
-
-          <div class="settings-feedback" id="settingsFeedback"></div>
-
-          <button type="submit" class="launch-btn">O'zgarishlarni saqlash</button>
-        </form>
-
-        <div class="settings-danger-zone">
-          <div class="settings-danger-row">
-            <button type="button" class="ghost-btn danger" id="clearHistoryBtn">Tarixni tozalash</button>
-            <button type="button" class="ghost-btn danger" id="deleteMyProfileBtn">Profilni o'chirish</button>
-          </div>
-          <button type="button" class="ghost-btn" onclick="handleLogout()">Profildan chiqish</button>
-        </div>
-      </div>
-    </div>
-
     <script>
       let settingsSelectedColor = '#f97316';
+      let isNameEditing = false;
 
       function requireAuthenticatedOrRedirect() {
         const active = getAuthenticatedProfile();
@@ -832,34 +816,86 @@
         window.location.href = 'index.html';
       }
 
+      function enableNameEditing() {
+        const input = document.getElementById('settingsNameInput');
+        const btn = document.getElementById('unlockNameEditBtn');
+        isNameEditing = true;
+        input.removeAttribute('readonly');
+        btn.classList.add('editing');
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+      }
+
+      function lockNameEditing() {
+        const input = document.getElementById('settingsNameInput');
+        const btn = document.getElementById('unlockNameEditBtn');
+        isNameEditing = false;
+        input.setAttribute('readonly', 'readonly');
+        btn.classList.remove('editing');
+      }
+
       function formatPlayedDate(isoStr) {
         try {
           const d = new Date(isoStr);
           return d.toLocaleString('uz-UZ', {
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
+            day: '2-digit', month: '2-digit', year: 'numeric',
+            hour: '2-digit', minute: '2-digit'
           });
-        } catch (e) {
-          return '';
-        }
+        } catch (e) { return ''; }
       }
 
-      function renderLeaderboardInto(listEl, pillEl, data) {
-        const { top10, myRank } = data;
+      let activeTopCategory = 'all';
+      let cachedTopLeaderboardBundle = null;
+
+      const TOP_CATEGORY_LABELS = {
+        'all': 'Barcha profillar umumiy reytingi',
+        'MemoFruit': 'MemoFruit — eng yuqori rekordlar',
+        'Rangli Topishmoq': 'Rangli Topishmoq — eng yuqori rekordlar',
+        '15 Puzzle': '15 Puzzle — eng yuqori rekordlar'
+      };
+
+      function switchTopCategory(cat) {
+        activeTopCategory = cat;
+        document.querySelectorAll('#topModalTabs .lb-tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.cat === cat);
+        });
+        const pillEl = document.getElementById('topModalRankPill');
+        const listEl = document.getElementById('topModalList');
+        renderLeaderboardInto(listEl, pillEl, cachedTopLeaderboardBundle || getLeaderboardData());
+      }
+
+      function renderLeaderboardInto(listEl, pillEl, bundle) {
+        cachedTopLeaderboardBundle = bundle;
+        const catData = (bundle && bundle.categories && bundle.categories[activeTopCategory]) || bundle;
+        const entries = catData.list || catData.top10 || [];
+        const myRank = catData.myRank;
+        const catLabel = document.getElementById('topModalCatLabel');
+        const countLabel = document.getElementById('topModalCountLabel');
+
+        if (catLabel) catLabel.textContent = TOP_CATEGORY_LABELS[activeTopCategory] || '';
+        if (countLabel) {
+          countLabel.textContent = activeTopCategory === 'all'
+            ? `${entries.length} ta profil`
+            : `${entries.length} ta ishtirokchi`;
+        }
+
         if (pillEl) {
-          pillEl.textContent = myRank ? `Siz ${myRank} - o'rindasiz` : "O'rningiz aniqlanmoqda";
+          pillEl.textContent = myRank
+            ? `Siz ${myRank} - o'rindasiz`
+            : (activeTopCategory === 'all' ? "O'rningiz aniqlanmoqda" : "Bu o'yinda natija yo'q");
         }
         if (!listEl) return;
-        if (top10.length === 0) {
-          listEl.innerHTML = `<div class="empty-history">Reytingda hali ishtirokchilar yo'q.</div>`;
+        if (entries.length === 0) {
+          listEl.innerHTML = `<div class="empty-history">Bu bo'limda hali natijalar yo'q.</div>`;
           return;
         }
 
-        listEl.innerHTML = top10.map(item => {
+        listEl.innerHTML = entries.map(item => {
           const rankClass = item.rank === 1 ? 'top1' : item.rank === 2 ? 'top2' : item.rank === 3 ? 'top3' : '';
+          const displayScore = typeof item.score === 'number' ? item.score : (item.totalScore || 0);
+          const subText = activeTopCategory === 'all'
+            ? `Level ${item.level} · ${item.gamesPlayed} ta o'yin`
+            : `Umumiy: ${(item.totalScore || 0).toLocaleString()} ball · Level ${item.level}`;
           return `
             <div class="lb-row ${item.isCurrentUser ? 'me' : ''}">
               <div class="lb-left">
@@ -867,21 +903,13 @@
                 <div class="lb-avatar" style="background:${item.avatarColor}">${(item.name || 'U').charAt(0).toUpperCase()}</div>
                 <div style="min-width:0;">
                   <div class="lb-name">${item.name} ${item.isCurrentUser ? '(Siz)' : ''}</div>
-                  <div class="lb-games">Level ${item.level} · ${item.gamesPlayed} ta o'yin</div>
+                  <div class="lb-games">${subText}</div>
                 </div>
               </div>
-              <div class="lb-score">${item.totalScore.toLocaleString()} ball</div>
+              <div class="lb-score">${displayScore.toLocaleString()} ball</div>
             </div>
           `;
         }).join('');
-      }
-
-      async function renderProfileLeaderboard() {
-        const pillEl = document.getElementById('profileMyRankPill');
-        const listEl = document.getElementById('profileLeaderboardList');
-        renderLeaderboardInto(listEl, pillEl, getLeaderboardData());
-        const liveData = await fetchGlobalLeaderboardData();
-        renderLeaderboardInto(listEl, pillEl, liveData);
       }
 
       function renderProfilePage() {
@@ -889,9 +917,10 @@
         if (!active) return;
 
         const lvl = getLevelInfo(active.totalScore || 0);
+        const color = active.avatarColor || '#f97316';
 
         document.getElementById('activeAvatar').textContent = (active.name || 'A').charAt(0).toUpperCase();
-        document.getElementById('activeAvatar').style.background = active.avatarColor || '#f97316';
+        document.getElementById('activeAvatar').style.background = color;
         document.getElementById('activeProfileName').textContent = active.name;
         document.getElementById('activeProfileLevelText').textContent = `Level ${lvl.level}`;
 
@@ -902,40 +931,32 @@
         const maxBest = bestValues.length ? Math.max(...bestValues) : 0;
         document.getElementById('statBestGame').textContent = `${maxBest} ball`;
 
-        renderProfileLeaderboard();
+        const localRankData = getLeaderboardData();
+        document.getElementById('settingsCreatedDate').textContent = formatPlayedDate(active.createdAt) || '-';
+        document.getElementById('settingsRankValue').textContent = localRankData.myRank ? `${localRankData.myRank} - o'rin` : '-';
+        document.getElementById('settingsNameInput').value = active.name;
+        lockNameEditing();
 
-        document.getElementById('profileHistoryTitle').textContent = `${active.name} — O'yin tarixi`;
-        const historyList = document.getElementById('profileHistoryList');
-        const history = active.history || [];
+        settingsSelectedColor = color;
+        document.querySelectorAll('#settingsColorPicker .color-swatch').forEach(btn => {
+          btn.classList.toggle('selected', btn.dataset.color === settingsSelectedColor);
+        });
 
-        if (history.length === 0) {
-          historyList.innerHTML = `<div class="empty-history">Ushbu profilda hali o'yinlar o'ynalmagan.</div>`;
-        } else {
-          historyList.innerHTML = history.map(item => `
-            <div class="history-item">
-              <div>
-                <span class="history-game">${item.game}</span>
-                <span class="history-meta">${item.details || "Yakunlangan o'yin"}</span>
-              </div>
-              <div class="history-right">
-                <span class="history-points">+${item.points} ball</span>
-                <span class="history-date">${formatPlayedDate(item.playedAt)}</span>
-              </div>
-            </div>
-          `).join('');
+        if (typeof fetchGlobalLeaderboardData === 'function') {
+          fetchGlobalLeaderboardData().then(d => {
+            if (d && d.myRank) {
+              document.getElementById('settingsRankValue').textContent = `${d.myRank} - o'rin`;
+            }
+          });
         }
       }
 
-      
-      // --- TELEFON / BRAUZER ORQAGA (<) TUGMASI BOSHQARUVI ---
       let modalBackStack = [];
 
       function registerModalBack(closeFn) {
         if (!modalBackStack.includes(closeFn)) {
           modalBackStack.push(closeFn);
-          try {
-            history.pushState({ modalOverlay: true, idx: modalBackStack.length }, '');
-          } catch (e) {}
+          try { history.pushState({ modalOverlay: true, idx: modalBackStack.length }, ''); } catch (e) {}
         }
       }
 
@@ -944,9 +965,7 @@
         if (pos !== -1) {
           modalBackStack.splice(pos, 1);
           if (!fromPopstate && history.state && history.state.modalOverlay) {
-            try {
-              history.back();
-            } catch (e) {}
+            try { history.back(); } catch (e) {}
           }
         }
       }
@@ -954,9 +973,7 @@
       window.addEventListener('popstate', () => {
         if (modalBackStack.length > 0) {
           const fn = modalBackStack.pop();
-          try {
-            fn(true);
-          } catch (e) {}
+          try { fn(true); } catch (e) {}
         }
       });
 
@@ -966,8 +983,10 @@
         renderLeaderboardInto(listEl, pillEl, getLeaderboardData());
         document.getElementById('topModal').style.display = 'flex';
         registerModalBack(closeTopModal);
-        const liveData = await fetchGlobalLeaderboardData();
-        renderLeaderboardInto(listEl, pillEl, liveData);
+        if (typeof fetchGlobalLeaderboardData === 'function') {
+          const liveData = await fetchGlobalLeaderboardData();
+          renderLeaderboardInto(listEl, pillEl, liveData);
+        }
       }
 
       function closeTopModal(fromPopstate = false) {
@@ -975,29 +994,56 @@
         unregisterModalBack(closeTopModal, fromPopstate);
       }
 
-      function openHistoryModal() {
+      let activeHistoryCategory = 'all';
+
+      function switchHistoryCategory(cat) {
+        activeHistoryCategory = cat;
+        document.querySelectorAll('#historyModalTabs .lb-tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.hcat === cat);
+        });
+        renderHistoryModalContent();
+      }
+
+      function renderHistoryModalContent() {
         const active = getAuthenticatedProfile();
         if (!active) return;
         document.getElementById('historyModalTitle').textContent = `${active.name} — O'yin tarixi`;
         const listEl = document.getElementById('historyModalList');
-        const history = active.history || [];
+        const countPill = document.getElementById('historyModalCountPill');
+
+        let history = [];
+        if (activeHistoryCategory === 'all') {
+          history = (active.history || []).slice(0, 10);
+        } else {
+          const gHist = typeof getNormalizedGameHistories === 'function'
+            ? getNormalizedGameHistories(active)
+            : {};
+          history = (gHist[activeHistoryCategory] || []).slice(0, 10);
+        }
+
+        if (countPill) countPill.textContent = `${history.length} / 10 ta o'yin`;
 
         if (history.length === 0) {
-          listEl.innerHTML = `<div class="empty-history">Hozircha o'yinlar tarixi bo'sh.</div>`;
-        } else {
-          listEl.innerHTML = history.map(item => `
-            <div class="history-item">
-              <div>
-                <span class="history-game">${item.game}</span>
-                <span class="history-meta">${item.details || "Yakunlangan o'yin"}</span>
-              </div>
-              <div class="history-right">
-                <span class="history-points">+${item.points} ball</span>
-                <span class="history-date">${formatPlayedDate(item.playedAt)}</span>
-              </div>
-            </div>
-          `).join('');
+          listEl.innerHTML = `<div class="empty-history">Bu bo'limda hali o'yinlar tarixi yo'q.</div>`;
+          return;
         }
+
+        listEl.innerHTML = history.map(item => `
+          <div class="history-item">
+            <div>
+              <span class="history-game">${item.game}</span>
+              <span class="history-meta">${item.details || "Yakunlangan o'yin"}</span>
+            </div>
+            <div class="history-right">
+              <span class="history-points">+${item.points} ball</span>
+              <span class="history-date">${formatPlayedDate(item.playedAt)}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function openHistoryModal() {
+        renderHistoryModalContent();
         document.getElementById('historyModal').style.display = 'flex';
         registerModalBack(closeHistoryModal);
       }
@@ -1005,39 +1051,6 @@
       function closeHistoryModal(fromPopstate = false) {
         document.getElementById('historyModal').style.display = 'none';
         unregisterModalBack(closeHistoryModal, fromPopstate);
-      }
-
-      function openSettingsModal() {
-        const active = getAuthenticatedProfile();
-        if (!active) return;
-        const { myRank } = getLeaderboardData();
-
-        document.getElementById('settingsCreatedDate').textContent = formatPlayedDate(active.createdAt);
-        document.getElementById('settingsRankValue').textContent = myRank ? `${myRank} - o'rin` : '-';
-        fetchGlobalLeaderboardData().then(d => {
-          if (d && d.myRank) {
-            document.getElementById('settingsRankValue').textContent = `${d.myRank} - o'rin`;
-          }
-        });
-        document.getElementById('settingsNameInput').value = active.name;
-        document.getElementById('settingsCurrentPass').value = '';
-        document.getElementById('settingsNewPass').value = '';
-        const fb = document.getElementById('settingsFeedback');
-        fb.textContent = '';
-        fb.className = 'settings-feedback';
-
-        settingsSelectedColor = active.avatarColor || '#f97316';
-        document.querySelectorAll('#settingsColorPicker .color-swatch').forEach(btn => {
-          btn.classList.toggle('selected', btn.dataset.color === settingsSelectedColor);
-        });
-
-        document.getElementById('settingsModal').style.display = 'flex';
-        registerModalBack(closeSettingsModal);
-      }
-
-      function closeSettingsModal(fromPopstate = false) {
-        document.getElementById('settingsModal').style.display = 'none';
-        unregisterModalBack(closeSettingsModal, fromPopstate);
       }
 
       document.getElementById('settingsColorPicker').addEventListener('click', (e) => {
@@ -1056,7 +1069,7 @@
         const newPassword = document.getElementById('settingsNewPass').value;
 
         const res = updateActiveProfileSettings({
-          newName,
+          newName: isNameEditing ? newName : undefined,
           newColor: settingsSelectedColor,
           currentPassword,
           newPassword
@@ -1070,7 +1083,7 @@
 
         document.getElementById('settingsCurrentPass').value = '';
         document.getElementById('settingsNewPass').value = '';
-        fb.textContent = "Sozlamalar muvaffaqiyatli saqlandi!";
+        fb.textContent = "Sozlamalar saqlandi!";
         fb.className = 'settings-feedback success';
         renderProfilePage();
       });
@@ -1107,7 +1120,6 @@
 
       function closeModalOnOutside(event, modalId) {
         if (event.target.id === modalId) {
-          if (modalId === 'settingsModal') closeSettingsModal();
           if (modalId === 'topModal') closeTopModal();
           if (modalId === 'historyModal') closeHistoryModal();
         }
