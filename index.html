@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>My Games Portfolio</title>
-    <script src="storage.js?v=11"></script>
+    <script src="storage.js?v=12"></script>
     <style>
       :root {
         --bg: #0b1020;
@@ -1363,9 +1363,22 @@
         }, 3500);
       }
 
+      let lastRecordedGameKey = '';
+      let lastRecordedGameAt = 0;
+
       window.addEventListener('message', (event) => {
         const data = event.data;
         if (!data || data.type !== 'GAME_FINISHED') return;
+        const now = Date.now();
+        const dedupKey = `${data.game}|${data.points}|${data.details}`;
+        if (dedupKey === lastRecordedGameKey && (now - lastRecordedGameAt) < 1200) {
+          renderProfileSummary();
+          renderGames();
+          return;
+        }
+        lastRecordedGameKey = dedupKey;
+        lastRecordedGameAt = now;
+
         const result = recordGameResult({
           game: data.game,
           points: data.points,
