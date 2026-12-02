@@ -290,6 +290,7 @@
       let running = false;
       let solvedOnce = false;
       let tileEls = [];
+      let resultReported = false;
 
       function solvedState() {
         const arr = [];
@@ -415,6 +416,8 @@
       }
 
       function reportPuzzleResult(points, details) {
+        if (resultReported) return;
+        resultReported = true;
         const payload = {
           type: 'GAME_FINISHED',
           game: '15 Puzzle',
@@ -439,6 +442,7 @@
       }
 
       function newGame() {
+        resultReported = false;
         stopTimer();
         solvedOnce = false;
         moves = 0;
