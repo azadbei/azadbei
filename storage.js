@@ -51,7 +51,7 @@ function saveProfiles(profiles) {
 
 function getUnlockedIds() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEYS.UNLOCKED_IDS);
+    const raw = sessionStorage.getItem(STORAGE_KEYS.UNLOCKED_IDS);
     const list = raw ? JSON.parse(raw) : [];
     return Array.isArray(list) ? list : [];
   } catch (e) {
@@ -60,7 +60,7 @@ function getUnlockedIds() {
 }
 
 function markProfileUnlocked(id) {
-  localStorage.setItem(STORAGE_KEYS.UNLOCKED_IDS, JSON.stringify([id]));
+  sessionStorage.setItem(STORAGE_KEYS.UNLOCKED_IDS, JSON.stringify([id]));
 }
 
 function lockProfileSession(id) {
@@ -70,7 +70,7 @@ function lockProfileSession(id) {
   } else {
     ids.clear();
   }
-  localStorage.setItem(STORAGE_KEYS.UNLOCKED_IDS, JSON.stringify(Array.from(ids)));
+  sessionStorage.setItem(STORAGE_KEYS.UNLOCKED_IDS, JSON.stringify(Array.from(ids)));
 }
 
 function logoutSession() {
