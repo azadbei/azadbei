@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="uz" dir="ltr">
 <head>
-    <script src="storage.js?v=14"></script>
+    <script src="storage.js?v=21"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Meva xotira o'yini</title>
@@ -663,8 +663,8 @@
 
         function calculateMemoPoints(attemptsCount, sec) {
             const extraAttempts = Math.max(0, attemptsCount - TOTAL_PAIRS);
-            const raw = 300 - extraAttempts * 12 - sec * 2;
-            return Math.max(50, raw);
+            const raw = 120 - extraAttempts * 4 - Math.floor(sec / 2);
+            return Math.min(120, Math.max(25, raw));
         }
 
         function reportMemoResult(points, details) {
