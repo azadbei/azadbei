@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-  <script src="storage.js?v=14"></script>
+  <script src="storage.js?v=21"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Impulse Rule Breaker</title>
@@ -362,10 +362,10 @@
 
     function gameOver() {
       clearInterval(timerInterval);
-      const earnedPoints = score * 10;
+      const earnedPoints = Math.min(100, Math.max(0, score * 4));
       reportRangResult(earnedPoints, `${score} ta to'g'ri javob`);
       modalTitle.textContent = "O‘YIN TUGADI!";
-      document.getElementById('modalDesc').innerHTML = `To‘g‘ri javoblar: <strong>${score}</strong><br>Qo‘shilgan ball: <strong style="color:#4ade80;">+${earnedPoints}</strong><br>Yana urinib ko‘rasizmi?`;
+      document.getElementById('modalDesc').innerHTML = `To‘g‘ri javoblar: <strong>${score}</strong><br>Qo‘shilgan ball: <strong style="color:#4ade80;">+${earnedPoints} / 100</strong><br>Yana urinib ko‘rasizmi?`;
       startBtn.textContent = "QAYTA BOSHLASH";
       modal.classList.remove('hidden');
     }
