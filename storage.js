@@ -1,12 +1,27 @@
-// Shared Single-Session Profile, Auth Gate, Password Protection, Score, Level, History & Firebase Global Leaderboard Manager
-const FIREBASE_DB_URL = 'https://azadbei-games-default-rtdb.europe-west1.firebasedatabase.app';
-
 const STORAGE_KEYS = {
-  PROFILES: 'azadbei_game_profiles_v3',
-  ACTIVE_ID: 'azadbei_active_profile_id_v3',
-  UNLOCKED_IDS: 'azadbei_unlocked_profile_ids_v3',
-  CLOUD_CACHE: 'azadbei_cloud_leaderboard_cache_v1'
+  PROFILES: 'azadbei_profiles_v2',
+  ACTIVE_ID: 'azadbei_active_profile_id_v2',
+  UNLOCKED_IDS: 'azadbei_unlocked_profile_ids_v2',
+  FIREBASE_URL: 'https://azadbei-games-default-rtdb.europe-west1.firebasedatabase.app'
 };
+
+const GAME_NAMES = ['MemoFruit', 'Rangli Topishmoq', '15 Puzzle'];
+
+function createEmptyGameStats() {
+  return {
+    'MemoFruit': { plays: 0, bestAttempts: null, bestTimeSec: null, lastAttempts: 0, lastTimeSec: 0 },
+    'Rangli Topishmoq': { plays: 0, bestFoundColors: 0, lastFoundColors: 0 },
+    '15 Puzzle': { plays: 0, bestMoves: null, bestTimeSec: null, lastMoves: 0, lastTimeSec: 0 }
+  };
+}
+
+function createEmptyHistories() {
+  return {
+    'MemoFruit': [],
+    'Rangli Topishmoq': [],
+    '15 Puzzle': []
+  };
+}
 
 function hashPassword(password) {
   const str = String(password || '');
@@ -16,185 +31,10 @@ function hashPassword(password) {
     const ch = str.charCodeAt(i);
     h1 ^= ch;
     h1 = Math.imul(h1, 0x01000193);
-    h2 ^= ch + i;
+    h2 ^= (ch + i * 31);
     h2 = Math.imul(h2, 0x85ebca6b);
   }
-  return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
-}
-
-function getLevelInfo(totalScore) {
-  const score = Math.max(0, Number(totalScore) || 0);
-  const step = 200;
-  const level = Math.floor(score / step) + 1;
-  const currentLevelMin = (level - 1) * step;
-  const nextLevelMin = level * step;
-  const progress = Math.min(100, Math.round(((score - currentLevelMin) / step) * 100));
-  return {
-    level,
-    currentLevelMin,
-    nextLevelMin,
-    toNextLevel: nextLevelMin - score,
-    progress
-  };
-}
-
-function getProfiles() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.PROFILES);
-    const list = raw ? JSON.parse(raw) : [];
-    return Array.isArray(list) ? list : [];
-  } catch (e) {
-    return [];
-  }
-}
-
-function saveProfiles(profiles) {
-  localStorage.setItem(STORAGE_KEYS.PROFILES, JSON.stringify(profiles));
-}
-
-function getUnlockedIds() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.UNLOCKED_IDS);
-    const list = raw ? JSON.parse(raw) : [];
-    return Array.isArray(list) ? list : [];
-  } catch (e) {
-    return [];
-  }
-}
-
-function markProfileUnlocked(id) {
-  localStorage.setItem(STORAGE_KEYS.UNLOCKED_IDS, JSON.stringify([id]));
-}
-
-function lockProfileSession(id) {
-  const ids = new Set(getUnlockedIds());
-  if (id) {
-    ids.delete(id);
-  } else {
-    ids.clear();
-  }
-  localStorage.setItem(STORAGE_KEYS.UNLOCKED_IDS, JSON.stringify(Array.from(ids)));
-}
-
-function logoutSession() {
-  lockProfileSession();
-  localStorage.removeItem(STORAGE_KEYS.ACTIVE_ID);
-}
-
-function isProfileUnlocked(profile) {
-  if (!profile) return false;
-  if (!profile.passwordHash) return true;
-  return getUnlockedIds().includes(profile.id);
-}
-
-function getAuthenticatedProfile() {
-  const profiles = getProfiles();
-  if (profiles.length === 0) return null;
-  const activeId = localStorage.getItem(STORAGE_KEYS.ACTIVE_ID);
-  if (!activeId) return null;
-  const profile = profiles.find(p => p.id === activeId);
-  if (!profile) return null;
-  if (!isProfileUnlocked(profile)) return null;
-  return profile;
-}
-
-function getActiveProfile() {
-  return getAuthenticatedProfile();
-}
-
-// --- FIREBASE CLOUD LEADERBOARD SYNC ---
-function normalizeBestScores(rawBest, historyList) {
-  const best = {
-    'MemoFruit': Math.max(0, Number(rawBest && rawBest['MemoFruit']) || 0),
-    'Rangli Topishmoq': Math.max(0, Number(rawBest && rawBest['Rangli Topishmoq']) || 0),
-    '15 Puzzle': Math.max(0, Number(rawBest && rawBest['15 Puzzle']) || 0)
-  };
-  if (Array.isArray(historyList)) {
-    historyList.forEach(item => {
-      if (item && item.game && Object.prototype.hasOwnProperty.call(best, item.game)) {
-        const pts = Math.max(0, Number(item.points) || 0);
-        if (pts > best[item.game]) best[item.game] = pts;
-      }
-    });
-  }
-  return best;
-}
-
-function buildPublicPlayerPayload(profile) {
-  const totalScore = Math.max(0, Number(profile.totalScore) || 0);
-  const bestScores = normalizeBestScores(profile.bestScores, profile.history);
-  return {
-    id: profile.id,
-    name: String(profile.name || 'Player').slice(0, 20),
-    avatarColor: profile.avatarColor || '#f97316',
-    totalScore: totalScore,
-    gamesPlayed: Math.max(0, Number(profile.gamesPlayed) || 0),
-    bestScores: bestScores,
-    level: getLevelInfo(totalScore).level,
-    updatedAt: new Date().toISOString()
-  };
-}
-
-async function syncProfileToCloud(profile) {
-  if (!profile || !profile.id || !FIREBASE_DB_URL) return false;
-  try {
-    const payload = buildPublicPlayerPayload(profile);
-    const res = await fetch(`${FIREBASE_DB_URL}/leaderboard/${encodeURIComponent(profile.id)}.json`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    return res.ok;
-  } catch (e) {
-    return false;
-  }
-}
-
-async function deleteProfileFromCloud(id) {
-  if (!id || !FIREBASE_DB_URL) return false;
-  try {
-    const res = await fetch(`${FIREBASE_DB_URL}/leaderboard/${encodeURIComponent(id)}.json`, {
-      method: 'DELETE'
-    });
-    return res.ok;
-  } catch (e) {
-    return false;
-  }
-}
-
-async function syncAllLocalProfilesToCloud() {
-  const profiles = getProfiles();
-  for (const p of profiles) {
-    await syncProfileToCloud(p);
-  }
-}
-
-function loginWithCredentials(name, password) {
-  const cleanName = String(name || '').trim().toLowerCase();
-  const pass = String(password || '');
-  if (!cleanName || !pass) {
-    return { ok: false, error: "Profil nomi va parolni kiriting." };
-  }
-
-  const profiles = getProfiles();
-  if (profiles.length === 0) {
-    return { ok: false, error: "Hali birorta profil ochilmagan. Avval 'Yangi profil ochish' bo'limidan ro'yxatdan o'ting." };
-  }
-
-  const matched = profiles.find(p => String(p.name || '').trim().toLowerCase() === cleanName);
-
-  if (!matched) {
-    return { ok: false, error: "Bunday profil nomi topilmadi. Yangi profil ochishingiz mumkin." };
-  }
-
-  if (matched.passwordHash && matched.passwordHash !== hashPassword(pass)) {
-    return { ok: false, error: "Parol noto'g'ri! Qayta urinib ko'ring." };
-  }
-
-  localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, matched.id);
-  markProfileUnlocked(matched.id);
-  syncProfileToCloud(matched);
-  return { ok: true, profile: matched };
+  return `${(h1 >>> 0).toString(16).padStart(8, '0')}${(h2 >>> 0).toString(16).padStart(8, '0')}`;
 }
 
 function validateNickname(rawName) {
@@ -206,69 +46,113 @@ function validateNickname(rawName) {
     return { ok: false, error: "Profil nomi 20 ta belgidan oshmasligi kerak." };
   }
   if (!/^[A-Za-z0-9_]+$/.test(clean) || !/[A-Za-z]/.test(clean)) {
-    return { ok: false, error: "Profil nomi faqat ingliz harflari (A-Z, a-z) va raqamlardan iborat bo'lishi shart." };
+    return { ok: false, error: "Profil nomi faqat ingliz harflari (A-Z, a-z), raqam va '_' dan iborat bo'lishi shart." };
   }
   return { ok: true, value: clean };
 }
 
-function getNormalizedGameHistories(profile) {
-  const games = ['MemoFruit', 'Rangli Topishmoq', '15 Puzzle'];
-  const result = {
-    'MemoFruit': [],
-    'Rangli Topishmoq': [],
-    '15 Puzzle': []
-  };
-  const existingMap = (profile && profile.gameHistories && typeof profile.gameHistories === 'object')
-    ? profile.gameHistories
-    : null;
+function normalizeProfile(p) {
+  const stats = createEmptyGameStats();
+  if (p && p.gameStats && typeof p.gameStats === 'object') {
+    GAME_NAMES.forEach(g => {
+      if (p.gameStats[g]) stats[g] = { ...stats[g], ...p.gameStats[g] };
+    });
+  }
 
-  games.forEach(g => {
-    if (existingMap && Array.isArray(existingMap[g])) {
-      result[g] = existingMap[g].slice(0, 10);
-    } else if (profile && Array.isArray(profile.history)) {
-      result[g] = profile.history.filter(item => item && item.game === g).slice(0, 10);
-    }
-  });
-  return result;
+  const histories = createEmptyHistories();
+  if (p && p.gameHistories && typeof p.gameHistories === 'object') {
+    GAME_NAMES.forEach(g => {
+      if (Array.isArray(p.gameHistories[g])) {
+        histories[g] = p.gameHistories[g].slice(0, 10);
+      }
+    });
+  }
+
+  return {
+    id: p.id,
+    name: p.name,
+    passwordHash: p.passwordHash || '',
+    avatarColor: p.avatarColor || '#f97316',
+    createdAt: p.createdAt || new Date().toISOString(),
+    gamesPlayed: Number(p.gamesPlayed) || 0,
+    gameStats: stats,
+    history: Array.isArray(p.history) ? p.history.slice(0, 10) : [],
+    gameHistories: histories
+  };
+}
+
+function getProfiles() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.PROFILES);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.map(normalizeProfile) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveProfiles(profiles) {
+  localStorage.setItem(STORAGE_KEYS.PROFILES, JSON.stringify(profiles.map(normalizeProfile)));
+}
+
+function getUnlockedProfileIds() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.UNLOCKED_IDS);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function markProfileUnlocked(profileId) {
+  if (!profileId) return;
+  const ids = getUnlockedProfileIds();
+  if (!ids.includes(profileId)) {
+    ids.push(profileId);
+    localStorage.setItem(STORAGE_KEYS.UNLOCKED_IDS, JSON.stringify(ids));
+  }
+}
+
+function logoutSession() {
+  localStorage.removeItem(STORAGE_KEYS.ACTIVE_ID);
+}
+
+function getAuthenticatedProfile() {
+  const activeId = localStorage.getItem(STORAGE_KEYS.ACTIVE_ID);
+  if (!activeId) return null;
+  const unlocked = getUnlockedProfileIds();
+  if (!unlocked.includes(activeId)) return null;
+  const profile = getProfiles().find(p => p.id === activeId) || null;
+  return profile ? normalizeProfile(profile) : null;
 }
 
 function createProfile(name, password, avatarColor = '#f97316') {
   const check = validateNickname(name);
-  if (!check.ok) {
-    return { ok: false, error: check.error };
-  }
-  const cleanName = check.value;
+  if (!check.ok) return { ok: false, error: check.error };
+
   const pass = String(password || '');
   if (pass.length < 4) {
     return { ok: false, error: "Parol kamida 4 ta belgidan iborat bo'lishi kerak." };
   }
 
   const profiles = getProfiles();
-  const duplicate = profiles.some(p => String(p.name || '').trim().toLowerCase() === cleanName.toLowerCase());
-  if (duplicate) {
-    return { ok: false, error: "Bu nomli profil allaqachon mavjud. Boshqa nom tanlang yoki 'Profilga kirish' orqali kiring." };
+  const exists = profiles.some(p => p.name.toLowerCase() === check.value.toLowerCase());
+  if (exists) {
+    return { ok: false, error: "Bu nomli profil allaqachon mavjud." };
   }
 
-  const newProfile = {
+  const newProfile = normalizeProfile({
     id: 'user_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
-    name: cleanName,
+    name: check.value,
     passwordHash: hashPassword(pass),
     avatarColor: avatarColor || '#f97316',
     createdAt: new Date().toISOString(),
-    totalScore: 0,
     gamesPlayed: 0,
-    bestScores: {
-      'MemoFruit': 0,
-      'Rangli Topishmoq': 0,
-      '15 Puzzle': 0
-    },
+    gameStats: createEmptyGameStats(),
     history: [],
-    gameHistories: {
-      'MemoFruit': [],
-      'Rangli Topishmoq': [],
-      '15 Puzzle': []
-    }
-  };
+    gameHistories: createEmptyHistories()
+  });
 
   profiles.push(newProfile);
   saveProfiles(profiles);
@@ -276,6 +160,20 @@ function createProfile(name, password, avatarColor = '#f97316') {
   markProfileUnlocked(newProfile.id);
   syncProfileToCloud(newProfile);
   return { ok: true, profile: newProfile };
+}
+
+function loginProfile(name, password) {
+  const cleanName = String(name || '').trim().toLowerCase();
+  const passHash = hashPassword(password || '');
+  const profiles = getProfiles();
+  const found = profiles.find(p => p.name.toLowerCase() === cleanName);
+  if (!found) return { ok: false, error: "Bunday profil topilmadi." };
+  if (found.passwordHash && found.passwordHash !== passHash) {
+    return { ok: false, error: "Parol noto'g'ri." };
+  }
+  localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, found.id);
+  markProfileUnlocked(found.id);
+  return { ok: true, profile: found };
 }
 
 function updateActiveProfileSettings({ newName, newColor, currentPassword, newPassword }) {
@@ -291,19 +189,16 @@ function updateActiveProfileSettings({ newName, newColor, currentPassword, newPa
   if (newName !== undefined) {
     const check = validateNickname(newName);
     if (!check.ok) return { ok: false, error: check.error };
-    const clean = check.value;
-    const dup = profiles.some(p => p.id !== target.id && String(p.name || '').trim().toLowerCase() === clean.toLowerCase());
-    if (dup) return { ok: false, error: "Bu profil nomi band. Boshqa nom tanlang." };
-    target.name = clean;
+    const dup = profiles.some(p => p.id !== target.id && p.name.toLowerCase() === check.value.toLowerCase());
+    if (dup) return { ok: false, error: "Bu profil nomi band." };
+    target.name = check.value;
   }
 
-  if (newColor) {
-    target.avatarColor = newColor;
-  }
+  if (newColor) target.avatarColor = newColor;
 
   if (newPassword) {
     if (target.passwordHash && target.passwordHash !== hashPassword(currentPassword)) {
-      return { ok: false, error: "Joriy parol noto'g'ri kiritildi." };
+      return { ok: false, error: "Joriy parol noto'g'ri." };
     }
     if (String(newPassword).length < 4) {
       return { ok: false, error: "Yangi parol kamida 4 ta belgidan iborat bo'lishi kerak." };
@@ -317,72 +212,85 @@ function updateActiveProfileSettings({ newName, newColor, currentPassword, newPa
   return { ok: true, profile: target };
 }
 
-function deleteProfile(id, password) {
-  let profiles = getProfiles();
-  const target = profiles.find(p => p.id === id);
-  if (!target) {
-    return { ok: false, error: "Profil topilmadi." };
-  }
-
-  if (target.passwordHash && target.passwordHash !== hashPassword(password)) {
-    return { ok: false, error: "Profilni o'chirish uchun parolingizni to'g'ri kiriting." };
-  }
-
-  profiles = profiles.filter(p => p.id !== id);
-  saveProfiles(profiles);
-  lockProfileSession(id);
-  const currentId = localStorage.getItem(STORAGE_KEYS.ACTIVE_ID);
-  if (currentId === id) {
-    localStorage.removeItem(STORAGE_KEYS.ACTIVE_ID);
-  }
-  deleteProfileFromCloud(id);
-  return { ok: true };
+function formatDurationMMSS(totalSec) {
+  const s = Math.max(0, Math.floor(Number(totalSec) || 0));
+  const mm = String(Math.floor(s / 60)).padStart(2, '0');
+  const ss = String(s % 60).padStart(2, '0');
+  return `${mm}:${ss}`;
 }
 
-function recordGameResult({ game, points, details }) {
+/**
+ * O'yin natijasini saqlash:
+ * - MemoFruit: { game: 'MemoFruit', attempts, timeSec, details }
+ * - Rangli Topishmoq: { game: 'Rangli Topishmoq', foundColors, details }
+ * - 15 Puzzle: { game: '15 Puzzle', moves, timeSec, details }
+ */
+function recordGameResult(payload = {}) {
   const active = getAuthenticatedProfile();
   if (!active) return null;
+
+  const game = payload.game;
+  if (!GAME_NAMES.includes(game)) return null;
 
   const profiles = getProfiles();
   const idx = profiles.findIndex(p => p.id === active.id);
   if (idx === -1) return null;
 
-  const safePoints = Math.max(0, Math.round(Number(points) || 0));
   const profile = profiles[idx];
-
-  const latest = (profile.history && profile.history[0]) || null;
-  if (
-    latest &&
-    latest.game === game &&
-    latest.points === safePoints &&
-    (latest.details || '') === (details || '') &&
-    latest.playedAt &&
-    (Date.now() - new Date(latest.playedAt).getTime()) < 3000
-  ) {
-    return { profile, entry: latest };
-  }
-
-  profile.totalScore = (profile.totalScore || 0) + safePoints;
+  const stats = profile.gameStats[game];
+  stats.plays = (stats.plays || 0) + 1;
   profile.gamesPlayed = (profile.gamesPlayed || 0) + 1;
-  if (!profile.bestScores) profile.bestScores = {};
-  if (!profile.bestScores[game] || safePoints > profile.bestScores[game]) {
-    profile.bestScores[game] = safePoints;
+
+  let summaryText = payload.details || '';
+
+  if (game === 'MemoFruit') {
+    const attempts = Math.max(0, Math.floor(Number(payload.attempts) || 0));
+    const timeSec = Math.max(0, Math.floor(Number(payload.timeSec) || 0));
+    stats.lastAttempts = attempts;
+    stats.lastTimeSec = timeSec;
+    if (stats.bestAttempts === null || attempts < stats.bestAttempts) {
+      stats.bestAttempts = attempts;
+    }
+    if (stats.bestTimeSec === null || timeSec < stats.bestTimeSec) {
+      stats.bestTimeSec = timeSec;
+    }
+    if (!summaryText) {
+      summaryText = `${attempts} urinish · ${formatDurationMMSS(timeSec)}`;
+    }
+  } else if (game === 'Rangli Topishmoq') {
+    const foundColors = Math.max(0, Math.floor(Number(payload.foundColors) || 0));
+    stats.lastFoundColors = foundColors;
+    if (foundColors > (stats.bestFoundColors || 0)) {
+      stats.bestFoundColors = foundColors;
+    }
+    if (!summaryText) {
+      summaryText = `${foundColors} ta rang topildi`;
+    }
+  } else if (game === '15 Puzzle') {
+    const moves = Math.max(0, Math.floor(Number(payload.moves) || 0));
+    const timeSec = Math.max(0, Math.floor(Number(payload.timeSec) || 0));
+    stats.lastMoves = moves;
+    stats.lastTimeSec = timeSec;
+    if (stats.bestMoves === null || moves < stats.bestMoves) {
+      stats.bestMoves = moves;
+    }
+    if (stats.bestTimeSec === null || timeSec < stats.bestTimeSec) {
+      stats.bestTimeSec = timeSec;
+    }
+    if (!summaryText) {
+      summaryText = `${moves} yurish · ${formatDurationMMSS(timeSec)}`;
+    }
   }
 
   const entry = {
     id: 'hist_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-    game: game,
-    points: safePoints,
-    details: details || '',
+    game,
+    summary: summaryText,
     playedAt: new Date().toISOString()
   };
 
   profile.history = [entry, ...(profile.history || [])].slice(0, 10);
-  const gHist = getNormalizedGameHistories(profile);
-  if (Object.prototype.hasOwnProperty.call(gHist, game)) {
-    gHist[game] = [entry, ...gHist[game]].slice(0, 10);
-  }
-  profile.gameHistories = gHist;
+  profile.gameHistories[game] = [entry, ...(profile.gameHistories[game] || [])].slice(0, 10);
 
   profiles[idx] = profile;
   saveProfiles(profiles);
@@ -396,162 +304,36 @@ function clearActiveProfileHistory() {
   const profiles = getProfiles();
   const idx = profiles.findIndex(p => p.id === active.id);
   if (idx === -1) return;
-  profiles[idx].history = [];
-  profiles[idx].gameHistories = {
-    'MemoFruit': [],
-    'Rangli Topishmoq': [],
-    '15 Puzzle': []
-  };
-  profiles[idx].totalScore = 0;
+
   profiles[idx].gamesPlayed = 0;
-  profiles[idx].bestScores = {
-    'MemoFruit': 0,
-    'Rangli Topishmoq': 0,
-    '15 Puzzle': 0
-  };
+  profiles[idx].gameStats = createEmptyGameStats();
+  profiles[idx].history = [];
+  profiles[idx].gameHistories = createEmptyHistories();
+
   saveProfiles(profiles);
   syncProfileToCloud(profiles[idx]);
 }
 
-function buildCategoryRanking(entriesList, category = 'all', isCloud = false) {
-  const active = getAuthenticatedProfile();
-  const isAll = category === 'all';
-
-  const mapped = entriesList.map(p => {
-    const best = normalizeBestScores(p.bestScores, p.history);
-    const totalScore = Math.max(0, Number(p.totalScore) || 0);
-    const catScore = isAll ? totalScore : (best[category] || 0);
-    return {
-      id: p.id,
-      name: p.name || 'Player',
-      avatarColor: p.avatarColor || '#f97316',
-      score: catScore,
-      totalScore: totalScore,
-      gamesPlayed: Math.max(0, Number(p.gamesPlayed) || 0),
-      level: getLevelInfo(totalScore).level,
-      isCurrentUser: active ? p.id === active.id : false
-    };
-  });
-
-  const filtered = isAll ? mapped : mapped.filter(item => item.score > 0);
-
-  const sorted = filtered.sort((a, b) => {
-    const diff = b.score - a.score;
-    if (diff !== 0) return diff;
-    const totalDiff = b.totalScore - a.totalScore;
-    if (totalDiff !== 0) return totalDiff;
-    return b.gamesPlayed - a.gamesPlayed;
-  });
-
-  const list = sorted.map((item, i) => ({
-    ...item,
-    rank: i + 1
-  }));
-
-  let myRank = null;
-  if (active) {
-    const foundIdx = list.findIndex(p => p.id === active.id);
-    if (foundIdx !== -1) {
-      myRank = foundIdx + 1;
-    }
+function deleteProfile(profileId, password = '') {
+  const profiles = getProfiles();
+  const target = profiles.find(p => p.id === profileId);
+  if (!target) return { ok: false, error: "Profil topilmadi." };
+  if (target.passwordHash && target.passwordHash !== hashPassword(password)) {
+    return { ok: false, error: "Parol noto'g'ri." };
   }
-
-  return {
-    category,
-    list,
-    top10: list.slice(0, 10),
-    myRank,
-    totalUsers: list.length,
-    isInTop10: myRank !== null && myRank <= 10,
-    isCloud
-  };
-}
-
-function buildAllCategoriesLeaderboard(entriesList, isCloud = false) {
-  const allData = buildCategoryRanking(entriesList, 'all', isCloud);
-  const memoData = buildCategoryRanking(entriesList, 'MemoFruit', isCloud);
-  const rangData = buildCategoryRanking(entriesList, 'Rangli Topishmoq', isCloud);
-  const puzzleData = buildCategoryRanking(entriesList, '15 Puzzle', isCloud);
-
-  return {
-    ...allData,
-    categories: {
-      'all': allData,
-      'MemoFruit': memoData,
-      'Rangli Topishmoq': rangData,
-      '15 Puzzle': puzzleData
-    },
-    isCloud
-  };
-}
-
-function getLeaderboardData() {
-  try {
-    const cachedRaw = localStorage.getItem(STORAGE_KEYS.CLOUD_CACHE);
-    if (cachedRaw) {
-      const cachedList = JSON.parse(cachedRaw);
-      if (Array.isArray(cachedList) && cachedList.length > 0) {
-        return buildAllCategoriesLeaderboard(cachedList, true);
-      }
-    }
-  } catch (e) {}
-  return buildAllCategoriesLeaderboard(getProfiles(), false);
-}
-
-async function fetchGlobalLeaderboardData() {
-  try {
-    const active = getAuthenticatedProfile();
-    if (active) {
-      await syncProfileToCloud(active);
-    }
-
-    const res = await fetch(`${FIREBASE_DB_URL}/leaderboard.json?t=${Date.now()}`);
-    if (!res.ok) throw new Error('Firebase fetch failed');
-    const rawObj = await res.json();
-
-    const mergedMap = new Map();
-    if (rawObj && typeof rawObj === 'object') {
-      Object.entries(rawObj).forEach(([key, val]) => {
-        if (val && typeof val === 'object') {
-          const id = val.id || key;
-          mergedMap.set(id, {
-            id,
-            name: val.name || 'Player',
-            avatarColor: val.avatarColor || '#f97316',
-            totalScore: Math.max(0, Number(val.totalScore) || 0),
-            gamesPlayed: Math.max(0, Number(val.gamesPlayed) || 0),
-            bestScores: normalizeBestScores(val.bestScores, null)
-          });
-        }
-      });
-    }
-
-    for (const lp of getProfiles()) {
-      const localPayload = buildPublicPlayerPayload(lp);
-      const existing = mergedMap.get(lp.id);
-      if (!existing) {
-        mergedMap.set(lp.id, localPayload);
-      } else {
-        const mergedBest = {
-          'MemoFruit': Math.max(existing.bestScores['MemoFruit'] || 0, localPayload.bestScores['MemoFruit'] || 0),
-          'Rangli Topishmoq': Math.max(existing.bestScores['Rangli Topishmoq'] || 0, localPayload.bestScores['Rangli Topishmoq'] || 0),
-          '15 Puzzle': Math.max(existing.bestScores['15 Puzzle'] || 0, localPayload.bestScores['15 Puzzle'] || 0)
-        };
-        mergedMap.set(lp.id, {
-          ...existing,
-          name: localPayload.name,
-          avatarColor: localPayload.avatarColor,
-          totalScore: Math.max(existing.totalScore || 0, localPayload.totalScore || 0),
-          gamesPlayed: Math.max(existing.gamesPlayed || 0, localPayload.gamesPlayed || 0),
-          bestScores: mergedBest
-        });
-      }
-    }
-
-    const mergedList = Array.from(mergedMap.values());
-    localStorage.setItem(STORAGE_KEYS.CLOUD_CACHE, JSON.stringify(mergedList));
-    return buildAllCategoriesLeaderboard(mergedList, true);
-  } catch (e) {
-    return getLeaderboardData();
+  const filtered = profiles.filter(p => p.id !== profileId);
+  saveProfiles(filtered);
+  if (localStorage.getItem(STORAGE_KEYS.ACTIVE_ID) === profileId) {
+    localStorage.removeItem(STORAGE_KEYS.ACTIVE_ID);
   }
+  return { ok: true };
+}
+
+function syncProfileToCloud(profile) {
+  if (!STORAGE_KEYS.FIREBASE_URL || !profile || !profile.id) return;
+  fetch(`${STORAGE_KEYS.FIREBASE_URL}/profiles/${encodeURIComponent(profile.id)}.json`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(normalizeProfile(profile))
+  }).catch(() => {});
 }
