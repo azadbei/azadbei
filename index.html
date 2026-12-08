@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>My Games Portfolio</title>
-    <script src="storage.js?v=21"></script>
+    <script src="storage.js?v=22"></script>
     <style>
       :root {
         --bg: #0b1020;
@@ -1061,7 +1061,7 @@
           <a href="profile.html" class="active-user-pill" title="Profil sahifasi">
             <span class="user-dot" id="headerUserDot"></span>
             <span id="headerUserName">Profil</span>
-            <span class="user-score-chip" id="headerUserScore">0 ball</span>
+            <span class="user-score-chip" id="headerUserGames">0 o'yin</span>
           </a>
         </div>
       </header>
@@ -1072,17 +1072,17 @@
             <div class="hero-avatar" id="heroPlayerAvatar">A</div>
             <div class="hero-title-group">
               <h1 id="heroPlayerNick">O'yinchi</h1>
-              <span id="heroPlayerLevel">Level 1</span>
+              <span id="heroPlayerSub">O'yin statistikasi</span>
             </div>
           </div>
           <div class="mini-stats">
             <div class="mini-stat">
-              <strong id="heroUserScore">0</strong>
-              <span>Mening ballim</span>
+              <strong id="heroGamesCount">0</strong>
+              <span>O'ynalgan partiya</span>
             </div>
             <div class="mini-stat">
-              <strong id="heroGamesCount">0</strong>
-              <span>O'ynalgan</span>
+              <strong id="heroBestRang">0 ta</strong>
+              <span>Topilgan ranglar</span>
             </div>
             <a href="profile.html" class="portfolio-link-card">
               <strong>Profil ↗</strong>
@@ -1181,7 +1181,7 @@
 
         <div class="modal-score-info">
           <span class="diff-pill" id="modalDifficulty">Qiyinlik: O'rtacha</span>
-          <span class="max-score-pill" id="modalMaxScore">Maksimal ball: 0–120 ball</span>
+          <span class="max-score-pill" id="modalMetricRule">Urinish va vaqt</span>
         </div>
 
         <div class="modal-tech">
@@ -1218,7 +1218,7 @@
           icon: './MemoFruitLogo.jpg',
           date: '10.05.2026',
           difficulty: "O'rtacha",
-          maxScore: 120
+          metricLabel: 'Urinish va vaqt'
         },
         {
           title: 'Rangli Topishmoq',
@@ -1227,7 +1227,7 @@
           icon: './rang.jpg',
           date: '11.06.2026',
           difficulty: 'Oson',
-          maxScore: 100
+          metricLabel: 'Topilgan ranglar'
         },
         {
           title: '15 Puzzle',
@@ -1236,7 +1236,7 @@
           icon: './puzzle.jpg',
           date: '20.07.2026',
           difficulty: 'Qiyin',
-          maxScore: 200
+          metricLabel: 'Yurishlar va vaqt'
         }
       ];
 
@@ -1338,34 +1338,53 @@
         }
       }
 
+      function getGameBadgeForProfile(profile, title) {
+        const stats = (profile && profile.gameStats && profile.gameStats[title]) || {};
+        if (title === 'MemoFruit') {
+          return stats.bestAttempts !== null && stats.bestAttempts !== undefined
+            ? `${stats.bestAttempts} urinish · ${formatDurationMMSS(stats.bestTimeSec)}`
+            : 'Hali oynalmagan';
+        }
+        if (title === 'Rangli Topishmoq') {
+          return (stats.plays || 0) > 0
+            ? `${stats.bestFoundColors || 0} ta rang`
+            : 'Hali oynalmagan';
+        }
+        if (title === '15 Puzzle') {
+          return stats.bestMoves !== null && stats.bestMoves !== undefined
+            ? `${stats.bestMoves} yurish · ${formatDurationMMSS(stats.bestTimeSec)}`
+            : 'Hali oynalmagan';
+        }
+        return '';
+      }
+
       function renderProfileSummary() {
         const profile = getAuthenticatedProfile();
         if (!profile) return;
 
         const color = profile.avatarColor || '#f97316';
-        const lvl = getLevelInfo(profile.totalScore || 0);
+        const rangBest = (profile.gameStats && profile.gameStats['Rangli Topishmoq'] && profile.gameStats['Rangli Topishmoq'].bestFoundColors) || 0;
 
         document.getElementById('headerUserName').textContent = profile.name;
-        document.getElementById('headerUserScore').textContent = `${profile.totalScore.toLocaleString()} ball`;
+        document.getElementById('headerUserGames').textContent = `${profile.gamesPlayed || 0} o'yin`;
         document.getElementById('headerUserDot').style.background = color;
 
         const heroAvatar = document.getElementById('heroPlayerAvatar');
         heroAvatar.textContent = (profile.name || 'O').charAt(0).toUpperCase();
         heroAvatar.style.background = color;
         document.getElementById('heroPlayerNick').textContent = profile.name;
-        document.getElementById('heroPlayerLevel').textContent = `Level ${lvl.level}`;
+        document.getElementById('heroPlayerSub').textContent = `Jami ${profile.gamesPlayed || 0} ta o'yin yakunlangan`;
 
-        document.getElementById('heroUserScore').textContent = profile.totalScore.toLocaleString();
-        document.getElementById('heroGamesCount').textContent = profile.gamesPlayed;
+        document.getElementById('heroGamesCount').textContent = profile.gamesPlayed || 0;
+        document.getElementById('heroBestRang').textContent = `${rangBest} ta`;
       }
 
       function renderGames() {
         const profile = getAuthenticatedProfile();
         if (!profile) return;
-        const bestScores = profile.bestScores || {};
         gameList.innerHTML = defaultGames
           .map((game, index) => {
-            const best = bestScores[game.title] || 0;
+            const badge = getGameBadgeForProfile(profile, game.title);
             return `
               <article class="game-card" onclick="openModal(${index})">
                 <div>
@@ -1373,7 +1392,7 @@
                     <div class="game-icon">
                       <img src="${game.icon}" alt="${game.title}" onerror="this.src='https://via.placeholder.com/40'" />
                     </div>
-                    <span class="best-score-badge">Rekord: ${best} ball</span>
+                    <span class="best-score-badge">${badge}</span>
                   </div>
                   <h3>${game.title}</h3>
                   <p>${game.description}</p>
@@ -1393,10 +1412,10 @@
       let cachedTopLeaderboardBundle = null;
 
       const TOP_CATEGORY_LABELS = {
-        'all': 'Barcha profillar umumiy reytingi',
-        'MemoFruit': 'MemoFruit — eng yuqori rekordlar',
-        'Rangli Topishmoq': 'Rangli Topishmoq — eng yuqori rekordlar',
-        '15 Puzzle': '15 Puzzle — eng yuqori rekordlar'
+        'all': "Barcha profillar (o'yinlar soni bo'yicha)",
+        'MemoFruit': 'MemoFruit — eng kam urinish va tez vaqt',
+        'Rangli Topishmoq': 'Rangli Topishmoq — eng koʻp topilgan ranglar',
+        '15 Puzzle': '15 Puzzle — eng kam yurish va tez vaqt'
       };
 
       function switchTopCategory(cat) {
@@ -1435,10 +1454,6 @@
 
         listEl.innerHTML = entries.map(item => {
           const rankClass = item.rank === 1 ? 'top1' : item.rank === 2 ? 'top2' : item.rank === 3 ? 'top3' : '';
-          const displayScore = typeof item.score === 'number' ? item.score : (item.totalScore || 0);
-          const subText = activeTopCategory === 'all'
-            ? `Level ${item.level} · ${item.gamesPlayed} ta o'yin`
-            : `Umumiy: ${(item.totalScore || 0).toLocaleString()} ball · Level ${item.level}`;
           return `
             <div class="lb-row ${item.isCurrentUser ? 'me' : ''}">
               <div class="lb-left">
@@ -1446,10 +1461,10 @@
                 <div class="lb-avatar" style="background:${item.avatarColor}">${(item.name || 'U').charAt(0).toUpperCase()}</div>
                 <div style="min-width:0;">
                   <div class="lb-name">${item.name} ${item.isCurrentUser ? '(Siz)' : ''}</div>
-                  <div class="lb-games">${subText}</div>
+                  <div class="lb-games">${item.subText || ''}</div>
                 </div>
               </div>
-              <div class="lb-score">${displayScore.toLocaleString()} ball</div>
+              <div class="lb-score">${item.metricText || ''}</div>
             </div>
           `;
         }).join('');
@@ -1501,10 +1516,10 @@
           <div class="history-item">
             <div>
               <span class="history-game">${item.game}</span>
-              <span class="history-meta">${item.details || "Yakunlangan o'yin"}</span>
+              <span class="history-meta">${item.summary || item.details || "Yakunlangan o'yin"}</span>
             </div>
             <div class="history-right">
-              <span class="history-points">+${item.points} ball</span>
+              <span class="history-points">${item.badge || item.summary || ''}</span>
               <span class="history-date">${formatPlayedDate(item.playedAt)}</span>
             </div>
           </div>
@@ -1550,7 +1565,7 @@
         const data = event.data;
         if (!data || data.type !== 'GAME_FINISHED') return;
         const now = Date.now();
-        const dedupKey = `${data.game}|${data.points}|${data.details}`;
+        const dedupKey = `${data.game}|${data.details}|${data.attempts}|${data.foundColors}|${data.moves}|${data.timeSec}`;
         if (dedupKey === lastRecordedGameKey && (now - lastRecordedGameAt) < 1200) {
           renderProfileSummary();
           renderGames();
@@ -1559,19 +1574,14 @@
         lastRecordedGameKey = dedupKey;
         lastRecordedGameAt = now;
 
-        const result = recordGameResult({
-          game: data.game,
-          points: data.points,
-          details: data.details
-        });
+        const result = recordGameResult(data);
         if (result) {
           renderProfileSummary();
           renderGames();
-          showScoreToast(`+${result.entry.points} ball (${data.game}) — ${result.profile.name}`);
+          showScoreToast(`${data.game}: ${result.entry.summary} — ${result.profile.name}`);
         }
       });
 
-      
       // --- TELEFON / BRAUZER ORQAGA (<) TUGMASI BOSHQARUVI ---
       let modalBackStack = [];
 
@@ -1624,7 +1634,7 @@
         `;
         
         document.getElementById('modalDifficulty').textContent = `Qiyinlik: ${game.difficulty}`;
-        document.getElementById('modalMaxScore').textContent = `Maksimal ball: 0–${game.maxScore} ball`;
+        document.getElementById('modalMetricRule').textContent = `Hisoblanadi: ${game.metricLabel}`;
         document.getElementById('modalDesc').textContent = game.description;
         document.getElementById('gameModal').style.display = 'flex';
         registerModalBack(closeModal);
