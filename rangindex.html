@@ -343,13 +343,14 @@
       }
     }
 
-    function reportRangResult(points, details) {
+    function reportRangResult(foundColors) {
       if (resultReported) return;
       resultReported = true;
+      const details = `${foundColors} ta rang topildi`;
       const payload = {
         type: 'GAME_FINISHED',
         game: 'Rangli Topishmoq',
-        points: points,
+        foundColors: foundColors,
         details: details
       };
       if (window.parent && window.parent !== window) {
@@ -362,10 +363,9 @@
 
     function gameOver() {
       clearInterval(timerInterval);
-      const earnedPoints = Math.min(100, Math.max(0, score * 4));
-      reportRangResult(earnedPoints, `${score} ta to'g'ri javob`);
+      reportRangResult(score);
       modalTitle.textContent = "O‘YIN TUGADI!";
-      document.getElementById('modalDesc').innerHTML = `To‘g‘ri javoblar: <strong>${score}</strong><br>Qo‘shilgan ball: <strong style="color:#4ade80;">+${earnedPoints} / 100</strong><br>Yana urinib ko‘rasizmi?`;
+      document.getElementById('modalDesc').innerHTML = `Topilgan ranglar: <strong style="color:#4ade80;">${score} ta</strong><br>Yana urinib ko‘rasizmi?`;
       startBtn.textContent = "QAYTA BOSHLASH";
       modal.classList.remove('hidden');
     }
