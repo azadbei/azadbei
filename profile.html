@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Profil — Azadbei</title>
-    <script src="storage.js?v=22"></script>
+    <script src="storage.js?v=23"></script>
     <style>
       :root {
         --bg: #0b1020;
@@ -514,7 +514,7 @@
 
       .lb-tabs {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 5px;
         margin-bottom: 10px;
         background: rgba(255, 255, 255, 0.03);
@@ -527,14 +527,13 @@
         border: 1px solid transparent;
         background: transparent;
         color: var(--muted);
-        padding: 6px 4px;
+        padding: 7px 6px;
         border-radius: 8px;
-        font-size: 0.72rem;
+        font-size: 0.74rem;
         font-weight: 700;
         cursor: pointer;
         white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        text-align: center;
       }
 
       .lb-tab-btn.active {
@@ -544,13 +543,19 @@
       }
 
       .lb-subnote {
-        font-size: 0.73rem;
+        font-size: 0.72rem;
         color: var(--muted);
         text-align: left;
         margin-bottom: 8px;
         display: flex;
         justify-content: space-between;
         align-items: center;
+        gap: 8px;
+      }
+
+      .lb-subnote span:last-child {
+        white-space: nowrap;
+        flex-shrink: 0;
       }
 
       .leaderboard-list, .history-list {
@@ -579,7 +584,7 @@
         background: rgba(249, 115, 22, 0.1);
       }
 
-      .lb-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+      .lb-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
 
       .lb-rank {
         width: 26px; height: 26px; border-radius: 7px;
@@ -593,14 +598,50 @@
       .lb-rank.top3 { background: rgba(251, 146, 60, 0.2); color: #fdba74; }
 
       .lb-avatar {
-        width: 30px; height: 30px; border-radius: 8px;
+        width: 28px; height: 28px; border-radius: 8px;
         display: flex; align-items: center; justify-content: center;
-        font-weight: 800; font-size: 0.8rem; color: #fff; flex-shrink: 0;
+        font-weight: 800; font-size: 0.78rem; color: #fff; flex-shrink: 0;
       }
 
-      .lb-name { font-weight: 700; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .lb-games { font-size: 0.71rem; color: var(--muted); }
-      .lb-score { font-weight: 800; font-size: 0.84rem; color: #fdba74; flex-shrink: 0; }
+      .lb-info { min-width: 0; flex: 1; }
+
+      .lb-name {
+        font-weight: 700;
+        font-size: 0.86rem;
+        color: #fff;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-bottom: 2px;
+      }
+
+      .lb-games {
+        font-size: 0.69rem;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .lb-score {
+        font-weight: 800;
+        font-size: 0.75rem;
+        color: #fdba74;
+        background: rgba(249, 115, 22, 0.14);
+        border: 1px solid rgba(249, 115, 22, 0.3);
+        padding: 4px 8px;
+        border-radius: 999px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      @media (max-width: 480px) {
+        .modal-content { padding: 18px 14px; }
+        .lb-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+        .lb-tab-btn { padding: 7px 8px; font-size: 0.73rem; }
+        .lb-subnote { font-size: 0.68rem; }
+        .lb-row { padding: 9px 10px; gap: 8px; }
+      }
 
       .history-item {
         display: flex; justify-content: space-between; align-items: center; gap: 10px;
@@ -897,7 +938,7 @@
               <div class="lb-left">
                 <div class="lb-rank ${rankClass}">${item.rank}</div>
                 <div class="lb-avatar" style="background:${item.avatarColor}">${(item.name || 'U').charAt(0).toUpperCase()}</div>
-                <div style="min-width:0;">
+                <div class="lb-info">
                   <div class="lb-name">${item.name} ${item.isCurrentUser ? '(Siz)' : ''}</div>
                   <div class="lb-games">${item.subText || ''}</div>
                 </div>
