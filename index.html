@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>My Games Portfolio</title>
-    <script src="storage.js?v=22"></script>
+    <script src="storage.js?v=23"></script>
     <style>
       :root {
         --bg: #0b1020;
@@ -499,7 +499,7 @@
 
       .lb-tabs {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 6px;
         margin-bottom: 12px;
         background: rgba(255, 255, 255, 0.03);
@@ -512,15 +512,14 @@
         border: 1px solid transparent;
         background: transparent;
         color: var(--muted);
-        padding: 7px 6px;
+        padding: 8px 6px;
         border-radius: 9px;
-        font-size: 0.74rem;
+        font-size: 0.75rem;
         font-weight: 700;
         cursor: pointer;
         transition: all 0.18s ease;
         white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        text-align: center;
       }
 
       .lb-tab-btn:hover {
@@ -535,13 +534,19 @@
       }
 
       .lb-subnote {
-        font-size: 0.76rem;
+        font-size: 0.73rem;
         color: var(--muted);
         text-align: left;
         margin-bottom: 10px;
         display: flex;
         justify-content: space-between;
         align-items: center;
+        gap: 8px;
+      }
+
+      .lb-subnote span:last-child {
+        white-space: nowrap;
+        flex-shrink: 0;
       }
 
       .leaderboard-list, .history-list {
@@ -558,8 +563,8 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        gap: 12px;
-        padding: 10px 14px;
+        gap: 10px;
+        padding: 10px 12px;
         border-radius: 12px;
         background: rgba(255, 255, 255, 0.03);
         border: 1px solid rgba(255, 255, 255, 0.05);
@@ -573,20 +578,21 @@
       .lb-left {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
         min-width: 0;
+        flex: 1;
       }
 
       .lb-rank {
-        width: 28px;
-        height: 28px;
+        width: 26px;
+        height: 26px;
         border-radius: 8px;
         background: rgba(255, 255, 255, 0.06);
         display: flex;
         align-items: center;
         justify-content: center;
         font-weight: 800;
-        font-size: 0.82rem;
+        font-size: 0.78rem;
         color: var(--muted);
         flex-shrink: 0;
       }
@@ -596,36 +602,92 @@
       .lb-rank.top3 { background: rgba(251, 146, 60, 0.2); color: #fdba74; }
 
       .lb-avatar {
-        width: 32px;
-        height: 32px;
+        width: 30px;
+        height: 30px;
         border-radius: 9px;
         display: flex;
         align-items: center;
         justify-content: center;
         font-weight: 800;
-        font-size: 0.85rem;
+        font-size: 0.82rem;
         color: #fff;
         flex-shrink: 0;
       }
 
+      .lb-info {
+        min-width: 0;
+        flex: 1;
+      }
+
       .lb-name {
         font-weight: 700;
-        font-size: 0.92rem;
+        font-size: 0.88rem;
+        color: #fff;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-bottom: 2px;
+      }
+
+      .lb-games {
+        font-size: 0.7rem;
+        color: var(--muted);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
 
-      .lb-games {
-        font-size: 0.74rem;
-        color: var(--muted);
-      }
-
       .lb-score {
         font-weight: 800;
-        font-size: 0.9rem;
+        font-size: 0.76rem;
         color: #fdba74;
+        background: rgba(249, 115, 22, 0.14);
+        border: 1px solid rgba(249, 115, 22, 0.3);
+        padding: 4px 9px;
+        border-radius: 999px;
+        white-space: nowrap;
         flex-shrink: 0;
+      }
+
+      @media (max-width: 480px) {
+        .modal-content {
+          padding: 18px 14px;
+        }
+        .lb-tabs {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 5px;
+        }
+        .lb-tab-btn {
+          padding: 7px 8px;
+          font-size: 0.74rem;
+        }
+        .lb-subnote {
+          font-size: 0.69rem;
+        }
+        .lb-row {
+          padding: 9px 10px;
+          gap: 8px;
+        }
+        .lb-rank {
+          width: 24px;
+          height: 24px;
+          font-size: 0.74rem;
+        }
+        .lb-avatar {
+          width: 28px;
+          height: 28px;
+          font-size: 0.78rem;
+        }
+        .lb-name {
+          font-size: 0.84rem;
+        }
+        .lb-games {
+          font-size: 0.67rem;
+        }
+        .lb-score {
+          font-size: 0.72rem;
+          padding: 4px 8px;
+        }
       }
 
       .history-item {
@@ -1459,7 +1521,7 @@
               <div class="lb-left">
                 <div class="lb-rank ${rankClass}">${item.rank}</div>
                 <div class="lb-avatar" style="background:${item.avatarColor}">${(item.name || 'U').charAt(0).toUpperCase()}</div>
-                <div style="min-width:0;">
+                <div class="lb-info">
                   <div class="lb-name">${item.name} ${item.isCurrentUser ? '(Siz)' : ''}</div>
                   <div class="lb-games">${item.subText || ''}</div>
                 </div>
