@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Profil — Azadbei</title>
-    <script src="storage.js?v=21"></script>
+    <script src="storage.js?v=22"></script>
     <style>
       :root {
         --bg: #0b1020;
@@ -168,9 +168,9 @@
 
       .stat-box strong {
         display: block;
-        font-size: 0.96rem;
+        font-size: 0.84rem;
         color: var(--primary);
-        margin-bottom: 2px;
+        margin-bottom: 3px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -600,7 +600,7 @@
 
       .lb-name { font-weight: 700; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .lb-games { font-size: 0.71rem; color: var(--muted); }
-      .lb-score { font-weight: 800; font-size: 0.86rem; color: #fdba74; flex-shrink: 0; }
+      .lb-score { font-weight: 800; font-size: 0.84rem; color: #fdba74; flex-shrink: 0; }
 
       .history-item {
         display: flex; justify-content: space-between; align-items: center; gap: 10px;
@@ -613,7 +613,7 @@
       .history-right { text-align: right; flex-shrink: 0; }
 
       .history-points {
-        display: inline-block; font-weight: 800; font-size: 0.8rem; color: #4ade80;
+        display: inline-block; font-weight: 800; font-size: 0.78rem; color: #4ade80;
         background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.3);
         padding: 3px 9px; border-radius: 999px;
       }
@@ -644,7 +644,7 @@
             <div class="player-avatar" id="activeAvatar">A</div>
             <div style="min-width:0;">
               <h2 id="activeProfileName">Profil</h2>
-              <span class="level-badge" id="activeProfileLevelText">Level 1</span>
+              <span class="level-badge" id="activeProfilePlaysText">0 ta o'yin</span>
             </div>
           </div>
           <a href="index.html#games" class="play-shortcut-btn">O'yinlar →</a>
@@ -652,16 +652,16 @@
 
         <div class="player-stats">
           <div class="stat-box">
-            <strong id="statTotalScore">0</strong>
-            <span>Umumiy ball</span>
+            <strong id="statMemoBest">-</strong>
+            <span>MemoFruit rekord</span>
           </div>
           <div class="stat-box">
-            <strong id="statGamesPlayed">0</strong>
-            <span>O'ynalgan partiya</span>
+            <strong id="statRangBest">0 ta rang</strong>
+            <span>Rangli Topishmoq</span>
           </div>
           <div class="stat-box">
-            <strong id="statBestGame">0 ball</strong>
-            <span>Eng yuqori rekord</span>
+            <strong id="statPuzzleBest">-</strong>
+            <span>15 Puzzle rekord</span>
           </div>
         </div>
       </section>
@@ -774,7 +774,7 @@
           <button type="button" class="lb-tab-btn" data-cat="15 Puzzle" onclick="switchTopCategory('15 Puzzle')">15 Puzzle</button>
         </div>
         <div class="lb-subnote">
-          <span id="topModalCatLabel">Barcha profillar umumiy reytingi</span>
+          <span id="topModalCatLabel">Barcha profillar</span>
           <span id="topModalCountLabel">0 ta profil</span>
         </div>
         <div class="leaderboard-list" id="topModalList"></div>
@@ -848,10 +848,10 @@
       let cachedTopLeaderboardBundle = null;
 
       const TOP_CATEGORY_LABELS = {
-        'all': 'Barcha profillar umumiy reytingi',
-        'MemoFruit': 'MemoFruit — eng yuqori rekordlar',
-        'Rangli Topishmoq': 'Rangli Topishmoq — eng yuqori rekordlar',
-        '15 Puzzle': '15 Puzzle — eng yuqori rekordlar'
+        'all': "Barcha profillar (o'yinlar soni bo'yicha)",
+        'MemoFruit': 'MemoFruit — eng kam urinish va tez vaqt',
+        'Rangli Topishmoq': 'Rangli Topishmoq — eng koʻp topilgan ranglar',
+        '15 Puzzle': '15 Puzzle — eng kam yurish va tez vaqt'
       };
 
       function switchTopCategory(cat) {
@@ -892,10 +892,6 @@
 
         listEl.innerHTML = entries.map(item => {
           const rankClass = item.rank === 1 ? 'top1' : item.rank === 2 ? 'top2' : item.rank === 3 ? 'top3' : '';
-          const displayScore = typeof item.score === 'number' ? item.score : (item.totalScore || 0);
-          const subText = activeTopCategory === 'all'
-            ? `Level ${item.level} · ${item.gamesPlayed} ta o'yin`
-            : `Umumiy: ${(item.totalScore || 0).toLocaleString()} ball · Level ${item.level}`;
           return `
             <div class="lb-row ${item.isCurrentUser ? 'me' : ''}">
               <div class="lb-left">
@@ -903,10 +899,10 @@
                 <div class="lb-avatar" style="background:${item.avatarColor}">${(item.name || 'U').charAt(0).toUpperCase()}</div>
                 <div style="min-width:0;">
                   <div class="lb-name">${item.name} ${item.isCurrentUser ? '(Siz)' : ''}</div>
-                  <div class="lb-games">${subText}</div>
+                  <div class="lb-games">${item.subText || ''}</div>
                 </div>
               </div>
-              <div class="lb-score">${displayScore.toLocaleString()} ball</div>
+              <div class="lb-score">${item.metricText || ''}</div>
             </div>
           `;
         }).join('');
@@ -916,20 +912,28 @@
         const active = requireAuthenticatedOrRedirect();
         if (!active) return;
 
-        const lvl = getLevelInfo(active.totalScore || 0);
         const color = active.avatarColor || '#f97316';
+        const stats = active.gameStats || createEmptyGameStats();
+        const memo = stats['MemoFruit'] || {};
+        const rang = stats['Rangli Topishmoq'] || {};
+        const puzzle = stats['15 Puzzle'] || {};
 
         document.getElementById('activeAvatar').textContent = (active.name || 'A').charAt(0).toUpperCase();
         document.getElementById('activeAvatar').style.background = color;
         document.getElementById('activeProfileName').textContent = active.name;
-        document.getElementById('activeProfileLevelText').textContent = `Level ${lvl.level}`;
+        document.getElementById('activeProfilePlaysText').textContent = `${active.gamesPlayed || 0} ta o'yin`;
 
-        document.getElementById('statTotalScore').textContent = (active.totalScore || 0).toLocaleString();
-        document.getElementById('statGamesPlayed').textContent = active.gamesPlayed || 0;
+        document.getElementById('statMemoBest').textContent =
+          memo.bestAttempts !== null && memo.bestAttempts !== undefined
+            ? `${memo.bestAttempts} urinish · ${formatDurationMMSS(memo.bestTimeSec)}`
+            : '-';
 
-        const bestValues = Object.values(active.bestScores || {});
-        const maxBest = bestValues.length ? Math.max(...bestValues) : 0;
-        document.getElementById('statBestGame').textContent = `${maxBest} ball`;
+        document.getElementById('statRangBest').textContent = `${rang.bestFoundColors || 0} ta rang`;
+
+        document.getElementById('statPuzzleBest').textContent =
+          puzzle.bestMoves !== null && puzzle.bestMoves !== undefined
+            ? `${puzzle.bestMoves} yurish · ${formatDurationMMSS(puzzle.bestTimeSec)}`
+            : '-';
 
         const localRankData = getLeaderboardData();
         document.getElementById('settingsCreatedDate').textContent = formatPlayedDate(active.createdAt) || '-';
@@ -1032,10 +1036,10 @@
           <div class="history-item">
             <div>
               <span class="history-game">${item.game}</span>
-              <span class="history-meta">${item.details || "Yakunlangan o'yin"}</span>
+              <span class="history-meta">${item.summary || item.details || "Yakunlangan o'yin"}</span>
             </div>
             <div class="history-right">
-              <span class="history-points">+${item.points} ball</span>
+              <span class="history-points">${item.badge || item.summary || ''}</span>
               <span class="history-date">${formatPlayedDate(item.playedAt)}</span>
             </div>
           </div>
@@ -1089,11 +1093,11 @@
       });
 
       document.getElementById('clearHistoryBtn').addEventListener('click', () => {
-        if (confirm("Barcha ballaringiz va o'yin tarixingiz nolga tushirilsinmi?")) {
+        if (confirm("Barcha statistikangiz va o'yin tarixingiz nolga tushirilsinmi?")) {
           clearActiveProfileHistory();
           renderProfilePage();
           const fb = document.getElementById('settingsFeedback');
-          fb.textContent = "O'yin tarixi va ballar tozalandi.";
+          fb.textContent = "O'yin tarixi va statistika tozalandi.";
           fb.className = 'settings-feedback success';
         }
       });
