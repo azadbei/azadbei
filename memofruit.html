@@ -661,19 +661,16 @@
             }
         }
 
-        function calculateMemoPoints(attemptsCount, sec) {
-            const extraAttempts = Math.max(0, attemptsCount - TOTAL_PAIRS);
-            const raw = 120 - extraAttempts * 4 - Math.floor(sec / 2);
-            return Math.min(120, Math.max(25, raw));
-        }
-
-        function reportMemoResult(points, details) {
+        function reportMemoResult() {
             if (resultReported) return;
             resultReported = true;
+            const timeFormatted = formatTime(seconds);
+            const details = `${attempts} urinish · ${timeFormatted}`;
             const payload = {
                 type: 'GAME_FINISHED',
                 game: 'MemoFruit',
-                points: points,
+                attempts: attempts,
+                timeSec: seconds,
                 details: details
             };
             if (window.parent && window.parent !== window) {
@@ -686,13 +683,12 @@
 
         function handleWin() {
             stopTimer();
-            const earned = calculateMemoPoints(attempts, seconds);
             winAttempts.textContent = attempts;
             winAttemptsNum.textContent = attempts;
             winTime.textContent = seconds;
-            setMessage(`🎉 Tabriklayman! Barcha juftliklarni topdingiz! (+${earned} ball)`, true);
+            setMessage(`🎉 Tabriklayman! ${attempts} urinish · ${formatTime(seconds)}`, true);
 
-            reportMemoResult(earned, `${attempts} urinish · ${seconds} sek`);
+            reportMemoResult();
 
             setTimeout(() => {
                 winOverlay.classList.add('show');
