@@ -328,6 +328,13 @@ function clearActiveProfileHistory() {
   syncProfileToCloud(profiles[idx]);
 }
 
+function deleteProfileFromCloud(profileId) {
+  if (!STORAGE_KEYS.FIREBASE_URL || !profileId) return;
+  fetch(`${STORAGE_KEYS.FIREBASE_URL}/profiles/${encodeURIComponent(profileId)}.json`, {
+    method: 'DELETE'
+  }).catch(() => {});
+}
+
 function deleteProfile(profileId, password = '') {
   const profiles = getProfiles();
   const target = profiles.find(p => p.id === profileId);
@@ -340,6 +347,7 @@ function deleteProfile(profileId, password = '') {
   if (localStorage.getItem(STORAGE_KEYS.ACTIVE_ID) === profileId) {
     localStorage.removeItem(STORAGE_KEYS.ACTIVE_ID);
   }
+  deleteProfileFromCloud(profileId);
   return { ok: true };
 }
 
