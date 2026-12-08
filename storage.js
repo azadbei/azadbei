@@ -356,7 +356,7 @@ function buildLeaderboardBundle(rawProfiles) {
     avatarColor: p.avatarColor || '#f97316',
     gamesPlayed: p.gamesPlayed || 0,
     metricText: `${p.gamesPlayed || 0} ta o'yin`,
-    subText: `MemoFruit: ${p.gameStats['MemoFruit'].plays} · Rangli: ${p.gameStats['Rangli Topishmoq'].plays} · Puzzle: ${p.gameStats['15 Puzzle'].plays}`,
+    subText: `MF: ${p.gameStats['MemoFruit'].plays} · Rang: ${p.gameStats['Rangli Topishmoq'].plays} · 15P: ${p.gameStats['15 Puzzle'].plays}`,
     isCurrentUser: p.id === activeId
   }));
 
