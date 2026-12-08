@@ -23,6 +23,13 @@ function createEmptyHistories() {
   };
 }
 
+function formatDurationMMSS(totalSec) {
+  const s = Math.max(0, Math.floor(Number(totalSec) || 0));
+  const mm = String(Math.floor(s / 60)).padStart(2, '0');
+  const ss = String(s % 60).padStart(2, '0');
+  return `${mm}:${ss}`;
+}
+
 function hashPassword(password) {
   const str = String(password || '');
   let h1 = 0x811c9dc5;
@@ -79,6 +86,11 @@ function normalizeProfile(p) {
     history: Array.isArray(p.history) ? p.history.slice(0, 10) : [],
     gameHistories: histories
   };
+}
+
+function getNormalizedGameHistories(profile) {
+  const norm = normalizeProfile(profile || {});
+  return norm.gameHistories;
 }
 
 function getProfiles() {
@@ -139,7 +151,7 @@ function createProfile(name, password, avatarColor = '#f97316') {
   const profiles = getProfiles();
   const exists = profiles.some(p => p.name.toLowerCase() === check.value.toLowerCase());
   if (exists) {
-    return { ok: false, error: "Bu nomli profil allaqachon mavjud." };
+    return { ok: false, error: "Bu nomli profil allaqachon mavjud. Boshqa nom tanlang yoki 'Profilga kirish' orqali kiring." };
   }
 
   const newProfile = normalizeProfile({
@@ -162,7 +174,7 @@ function createProfile(name, password, avatarColor = '#f97316') {
   return { ok: true, profile: newProfile };
 }
 
-function loginProfile(name, password) {
+function loginWithCredentials(name, password) {
   const cleanName = String(name || '').trim().toLowerCase();
   const passHash = hashPassword(password || '');
   const profiles = getProfiles();
@@ -174,6 +186,10 @@ function loginProfile(name, password) {
   localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, found.id);
   markProfileUnlocked(found.id);
   return { ok: true, profile: found };
+}
+
+function loginProfile(name, password) {
+  return loginWithCredentials(name, password);
 }
 
 function updateActiveProfileSettings({ newName, newColor, currentPassword, newPassword }) {
@@ -190,7 +206,7 @@ function updateActiveProfileSettings({ newName, newColor, currentPassword, newPa
     const check = validateNickname(newName);
     if (!check.ok) return { ok: false, error: check.error };
     const dup = profiles.some(p => p.id !== target.id && p.name.toLowerCase() === check.value.toLowerCase());
-    if (dup) return { ok: false, error: "Bu profil nomi band." };
+    if (dup) return { ok: false, error: "Bu profil nomi band. Boshqa nom tanlang." };
     target.name = check.value;
   }
 
@@ -198,7 +214,7 @@ function updateActiveProfileSettings({ newName, newColor, currentPassword, newPa
 
   if (newPassword) {
     if (target.passwordHash && target.passwordHash !== hashPassword(currentPassword)) {
-      return { ok: false, error: "Joriy parol noto'g'ri." };
+      return { ok: false, error: "Joriy parol noto'g'ri kiritildi." };
     }
     if (String(newPassword).length < 4) {
       return { ok: false, error: "Yangi parol kamida 4 ta belgidan iborat bo'lishi kerak." };
@@ -212,19 +228,6 @@ function updateActiveProfileSettings({ newName, newColor, currentPassword, newPa
   return { ok: true, profile: target };
 }
 
-function formatDurationMMSS(totalSec) {
-  const s = Math.max(0, Math.floor(Number(totalSec) || 0));
-  const mm = String(Math.floor(s / 60)).padStart(2, '0');
-  const ss = String(s % 60).padStart(2, '0');
-  return `${mm}:${ss}`;
-}
-
-/**
- * O'yin natijasini saqlash:
- * - MemoFruit: { game: 'MemoFruit', attempts, timeSec, details }
- * - Rangli Topishmoq: { game: 'Rangli Topishmoq', foundColors, details }
- * - 15 Puzzle: { game: '15 Puzzle', moves, timeSec, details }
- */
 function recordGameResult(payload = {}) {
   const active = getAuthenticatedProfile();
   if (!active) return null;
@@ -238,54 +241,65 @@ function recordGameResult(payload = {}) {
 
   const profile = profiles[idx];
   const stats = profile.gameStats[game];
-  stats.plays = (stats.plays || 0) + 1;
-  profile.gamesPlayed = (profile.gamesPlayed || 0) + 1;
 
   let summaryText = payload.details || '';
+  let badgeText = '';
 
   if (game === 'MemoFruit') {
     const attempts = Math.max(0, Math.floor(Number(payload.attempts) || 0));
     const timeSec = Math.max(0, Math.floor(Number(payload.timeSec) || 0));
     stats.lastAttempts = attempts;
     stats.lastTimeSec = timeSec;
-    if (stats.bestAttempts === null || attempts < stats.bestAttempts) {
+    if (stats.bestAttempts === null || attempts < stats.bestAttempts || (attempts === stats.bestAttempts && (stats.bestTimeSec === null || timeSec < stats.bestTimeSec))) {
       stats.bestAttempts = attempts;
-    }
-    if (stats.bestTimeSec === null || timeSec < stats.bestTimeSec) {
+      stats.bestTimeSec = timeSec;
+    } else if (stats.bestTimeSec === null || timeSec < stats.bestTimeSec) {
       stats.bestTimeSec = timeSec;
     }
-    if (!summaryText) {
-      summaryText = `${attempts} urinish · ${formatDurationMMSS(timeSec)}`;
-    }
+    badgeText = `${attempts} urinish · ${formatDurationMMSS(timeSec)}`;
+    if (!summaryText) summaryText = badgeText;
   } else if (game === 'Rangli Topishmoq') {
     const foundColors = Math.max(0, Math.floor(Number(payload.foundColors) || 0));
     stats.lastFoundColors = foundColors;
     if (foundColors > (stats.bestFoundColors || 0)) {
       stats.bestFoundColors = foundColors;
     }
-    if (!summaryText) {
-      summaryText = `${foundColors} ta rang topildi`;
-    }
+    badgeText = `${foundColors} ta rang`;
+    if (!summaryText) summaryText = `${foundColors} ta rang topildi`;
   } else if (game === '15 Puzzle') {
     const moves = Math.max(0, Math.floor(Number(payload.moves) || 0));
     const timeSec = Math.max(0, Math.floor(Number(payload.timeSec) || 0));
     stats.lastMoves = moves;
     stats.lastTimeSec = timeSec;
-    if (stats.bestMoves === null || moves < stats.bestMoves) {
+    if (stats.bestMoves === null || moves < stats.bestMoves || (moves === stats.bestMoves && (stats.bestTimeSec === null || timeSec < stats.bestTimeSec))) {
       stats.bestMoves = moves;
-    }
-    if (stats.bestTimeSec === null || timeSec < stats.bestTimeSec) {
+      stats.bestTimeSec = timeSec;
+    } else if (stats.bestTimeSec === null || timeSec < stats.bestTimeSec) {
       stats.bestTimeSec = timeSec;
     }
-    if (!summaryText) {
-      summaryText = `${moves} yurish · ${formatDurationMMSS(timeSec)}`;
-    }
+    badgeText = `${moves} yurish · ${formatDurationMMSS(timeSec)}`;
+    if (!summaryText) summaryText = badgeText;
   }
+
+  const latest = (profile.history && profile.history[0]) || null;
+  if (
+    latest &&
+    latest.game === game &&
+    latest.summary === summaryText &&
+    latest.playedAt &&
+    (Date.now() - new Date(latest.playedAt).getTime()) < 2500
+  ) {
+    return { profile, entry: latest };
+  }
+
+  stats.plays = (stats.plays || 0) + 1;
+  profile.gamesPlayed = (profile.gamesPlayed || 0) + 1;
 
   const entry = {
     id: 'hist_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
     game,
     summary: summaryText,
+    badge: badgeText,
     playedAt: new Date().toISOString()
   };
 
@@ -329,6 +343,103 @@ function deleteProfile(profileId, password = '') {
   return { ok: true };
 }
 
+function buildLeaderboardBundle(rawProfiles) {
+  const active = getAuthenticatedProfile();
+  const activeId = active ? active.id : null;
+  const profiles = (Array.isArray(rawProfiles) ? rawProfiles : []).map(normalizeProfile);
+
+  const allSorted = [...profiles].sort((a, b) => (b.gamesPlayed || 0) - (a.gamesPlayed || 0));
+  const allList = allSorted.map((p, idx) => ({
+    rank: idx + 1,
+    id: p.id,
+    name: p.name,
+    avatarColor: p.avatarColor || '#f97316',
+    gamesPlayed: p.gamesPlayed || 0,
+    metricText: `${p.gamesPlayed || 0} ta o'yin`,
+    subText: `MemoFruit: ${p.gameStats['MemoFruit'].plays} · Rangli: ${p.gameStats['Rangli Topishmoq'].plays} · Puzzle: ${p.gameStats['15 Puzzle'].plays}`,
+    isCurrentUser: p.id === activeId
+  }));
+
+  const memoPlayers = profiles.filter(p => (p.gameStats['MemoFruit'].plays || 0) > 0 && p.gameStats['MemoFruit'].bestAttempts !== null);
+  memoPlayers.sort((a, b) => {
+    const sa = a.gameStats['MemoFruit'];
+    const sb = b.gameStats['MemoFruit'];
+    if (sa.bestAttempts !== sb.bestAttempts) return sa.bestAttempts - sb.bestAttempts;
+    return (sa.bestTimeSec || 999999) - (sb.bestTimeSec || 999999);
+  });
+  const memoList = memoPlayers.map((p, idx) => {
+    const s = p.gameStats['MemoFruit'];
+    return {
+      rank: idx + 1,
+      id: p.id,
+      name: p.name,
+      avatarColor: p.avatarColor || '#f97316',
+      gamesPlayed: p.gamesPlayed || 0,
+      metricText: `${s.bestAttempts} urinish · ${formatDurationMMSS(s.bestTimeSec)}`,
+      subText: `${s.plays} marta o'ynalgan`,
+      isCurrentUser: p.id === activeId
+    };
+  });
+
+  const rangPlayers = profiles.filter(p => (p.gameStats['Rangli Topishmoq'].plays || 0) > 0);
+  rangPlayers.sort((a, b) => (b.gameStats['Rangli Topishmoq'].bestFoundColors || 0) - (a.gameStats['Rangli Topishmoq'].bestFoundColors || 0));
+  const rangList = rangPlayers.map((p, idx) => {
+    const s = p.gameStats['Rangli Topishmoq'];
+    return {
+      rank: idx + 1,
+      id: p.id,
+      name: p.name,
+      avatarColor: p.avatarColor || '#f97316',
+      gamesPlayed: p.gamesPlayed || 0,
+      metricText: `${s.bestFoundColors || 0} ta rang`,
+      subText: `${s.plays} marta o'ynalgan`,
+      isCurrentUser: p.id === activeId
+    };
+  });
+
+  const puzzlePlayers = profiles.filter(p => (p.gameStats['15 Puzzle'].plays || 0) > 0 && p.gameStats['15 Puzzle'].bestMoves !== null);
+  puzzlePlayers.sort((a, b) => {
+    const sa = a.gameStats['15 Puzzle'];
+    const sb = b.gameStats['15 Puzzle'];
+    if (sa.bestMoves !== sb.bestMoves) return sa.bestMoves - sb.bestMoves;
+    return (sa.bestTimeSec || 999999) - (sb.bestTimeSec || 999999);
+  });
+  const puzzleList = puzzlePlayers.map((p, idx) => {
+    const s = p.gameStats['15 Puzzle'];
+    return {
+      rank: idx + 1,
+      id: p.id,
+      name: p.name,
+      avatarColor: p.avatarColor || '#f97316',
+      gamesPlayed: p.gamesPlayed || 0,
+      metricText: `${s.bestMoves} yurish · ${formatDurationMMSS(s.bestTimeSec)}`,
+      subText: `${s.plays} marta o'ynalgan`,
+      isCurrentUser: p.id === activeId
+    };
+  });
+
+  const findMyRank = (list) => {
+    const found = list.find(item => item.isCurrentUser);
+    return found ? found.rank : null;
+  };
+
+  return {
+    myRank: findMyRank(allList),
+    list: allList,
+    top10: allList.slice(0, 10),
+    categories: {
+      'all': { list: allList, myRank: findMyRank(allList) },
+      'MemoFruit': { list: memoList, myRank: findMyRank(memoList) },
+      'Rangli Topishmoq': { list: rangList, myRank: findMyRank(rangList) },
+      '15 Puzzle': { list: puzzleList, myRank: findMyRank(puzzleList) }
+    }
+  };
+}
+
+function getLeaderboardData() {
+  return buildLeaderboardBundle(getProfiles());
+}
+
 function syncProfileToCloud(profile) {
   if (!STORAGE_KEYS.FIREBASE_URL || !profile || !profile.id) return;
   fetch(`${STORAGE_KEYS.FIREBASE_URL}/profiles/${encodeURIComponent(profile.id)}.json`, {
@@ -336,4 +447,29 @@ function syncProfileToCloud(profile) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(normalizeProfile(profile))
   }).catch(() => {});
+}
+
+function syncAllLocalProfilesToCloud() {
+  getProfiles().forEach(p => syncProfileToCloud(p));
+}
+
+async function fetchGlobalLeaderboardData() {
+  const localBundle = getLeaderboardData();
+  if (!STORAGE_KEYS.FIREBASE_URL) return localBundle;
+  try {
+    const res = await fetch(`${STORAGE_KEYS.FIREBASE_URL}/profiles.json`);
+    if (!res.ok) return localBundle;
+    const data = await res.json();
+    if (!data || typeof data !== 'object') return localBundle;
+    const mergedMap = new Map();
+    Object.values(data).forEach(p => {
+      if (p && p.id) mergedMap.set(p.id, normalizeProfile(p));
+    });
+    getProfiles().forEach(p => {
+      if (p && p.id) mergedMap.set(p.id, normalizeProfile(p));
+    });
+    return buildLeaderboardBundle(Array.from(mergedMap.values()));
+  } catch (e) {
+    return localBundle;
+  }
 }
