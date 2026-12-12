@@ -242,9 +242,46 @@
       color: rgba(233, 224, 204, 0.7);
       letter-spacing: 0.05em;
     }
+  
+    .tile.correct {
+      box-shadow:
+        0 3px 0 rgba(0, 0, 0, 0.35),
+        0 6px 10px rgba(0, 0, 0, 0.35),
+        inset 0 0 0 2px rgba(111, 143, 106, 0.65);
+    }
+    .record-badge {
+      display: none;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(214, 169, 74, 0.2);
+      border: 1px solid rgba(214, 169, 74, 0.55);
+      color: var(--brass-bright);
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .record-badge.show { display: inline-block; }
+    .share-btn {
+      margin-top: 8px;
+      flex: 0;
+      padding: 8px 14px;
+      font-size: 11px;
+      background: rgba(233, 224, 204, 0.12);
+      border-color: rgba(233, 224, 204, 0.32);
+    }
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
   </style>
 </head>
 <body>
+  <canvas id="confettiCanvas"></canvas>
 
   <!-- O'yinning asosiy qutisi -->
   <div class="press">
@@ -260,8 +297,10 @@
 
     <div class="board" id="board">
       <div class="win-banner" id="winBanner">
+        <div class="record-badge" id="pzRecordBadge">YANGI REKORD!</div>
         <div class="big">Yechildi!</div>
         <div class="small" id="winStats">0 yurish · 00:00</div>
+        <button type="button" class="share-btn" id="pzShareBtn">Uzatish 📤</button>
       </div>
     </div>
 
@@ -291,6 +330,96 @@
       let solvedOnce = false;
       let tileEls = [];
       let resultReported = false;
+
+      const SoundFX = (() => {
+        let ctx = null;
+        function getCtx() {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!ctx) ctx = new AC();
+          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+          return ctx;
+        }
+        function tone(freq, type = 'sine', duration = 0.12, delay = 0, gainVal = 0.08) {
+          const c = getCtx();
+          if (!c) return;
+          const now = c.currentTime + delay;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        }
+        return {
+          tap() { tone(520, 'triangle', 0.055, 0, 0.045); },
+          match() {
+            tone(587.33, 'sine', 0.11, 0, 0.07);
+            tone(880, 'sine', 0.16, 0.08, 0.075);
+          },
+          wrong() {
+            tone(230, 'sawtooth', 0.13, 0, 0.045);
+            tone(175, 'triangle', 0.15, 0.09, 0.045);
+          },
+          win() {
+            tone(523.25, 'triangle', 0.12, 0, 0.07);
+            tone(659.25, 'triangle', 0.12, 0.09, 0.07);
+            tone(783.99, 'triangle', 0.14, 0.18, 0.075);
+            tone(1046.5, 'sine', 0.28, 0.28, 0.085);
+          },
+          record() {
+            tone(587.33, 'triangle', 0.11, 0, 0.08);
+            tone(783.99, 'triangle', 0.11, 0.09, 0.08);
+            tone(987.77, 'triangle', 0.12, 0.18, 0.085);
+            tone(1174.66, 'sine', 0.35, 0.27, 0.095);
+          }
+        };
+      })();
+
+      function launchConfetti() {
+        const canvas = document.getElementById('confettiCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ['#d6a94a', '#8fb489', '#f97316', '#38bdf8', '#f472b6', '#facc15'];
+        const pieces = Array.from({ length: 85 }, () => ({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * 140,
+          w: 6 + Math.random() * 6,
+          h: 4 + Math.random() * 5,
+          vx: (Math.random() - 0.5) * 4,
+          vy: 2.5 + Math.random() * 4,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.2,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        }));
+        let frames = 0;
+        function draw() {
+          frames++;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          pieces.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vr;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+          if (frames < 130) requestAnimationFrame(draw);
+          else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        draw();
+      }
+
 
       function solvedState() {
         const arr = [];
@@ -365,7 +494,8 @@
           const el = tileEls[i];
           el.textContent = val === 0 ? '' : val;
           el.dataset.index = i;
-          el.className = 'tile' + (val === 0 ? ' empty' : '');
+          const isCorrectTile = val !== 0 && val === (i + 1);
+          el.className = 'tile' + (val === 0 ? ' empty' : '') + (isCorrectTile ? ' correct' : '');
         });
       }
 
@@ -386,6 +516,7 @@
         [tiles[emptyIndex], tiles[i]] = [tiles[i], tiles[emptyIndex]];
         moves++;
         movesEl.textContent = moves;
+        SoundFX.tap();
         render();
 
         if (isSolved(tiles)) {
@@ -414,6 +545,16 @@
         timerEl.textContent = `${m}:${s}`;
       }
 
+      function isCurrentPersonalBest15() {
+        if (typeof getAuthenticatedProfile !== 'function') return false;
+        const p = getAuthenticatedProfile();
+        const best = p && p.gameStats && p.gameStats['15 Puzzle'];
+        if (!best || best.bestMoves === null || best.bestMoves === undefined) return true;
+        if (moves < best.bestMoves) return true;
+        if (moves === best.bestMoves && seconds < (best.bestTimeSec ?? 999999)) return true;
+        return false;
+      }
+
       function reportPuzzleResult() {
         if (resultReported) return;
         resultReported = true;
@@ -436,9 +577,52 @@
       function finishGame() {
         stopTimer();
         solvedOnce = true;
+        const newRec = isCurrentPersonalBest15();
+        const badgeEl = document.getElementById('pzRecordBadge');
+        if (badgeEl) badgeEl.classList.toggle('show', newRec);
         winStats.textContent = `${moves} yurish · ${timerEl.textContent}`;
         winBanner.classList.add('show');
+        if (newRec) {
+          SoundFX.record();
+          launchConfetti();
+        } else {
+          SoundFX.win();
+        }
         reportPuzzleResult();
+      }
+
+
+      async function shareGameResult(text, btnEl, defaultLabel) {
+        try {
+          if (navigator.share) {
+            await navigator.share({
+              title: 'azadbei.uz — Oʻyin natijasi',
+              text: text,
+              url: 'https://azadbei.uz'
+            });
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+        try {
+          await navigator.clipboard.writeText(text + ' — https://azadbei.uz');
+          if (btnEl) {
+            btnEl.textContent = 'Nusxalandi ✓';
+            setTimeout(() => { btnEl.textContent = defaultLabel; }, 1600);
+          }
+        } catch (e) {
+          window.prompt('Natijani nusxalab oling:', text + ' — https://azadbei.uz');
+        }
+      }
+
+      const pzShareBtn = document.getElementById('pzShareBtn');
+      if (pzShareBtn) {
+        pzShareBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const txt = `15 Puzzle: ${moves} yurish · ${timerEl.textContent}`;
+          shareGameResult(txt, pzShareBtn, 'Uzatish 📤');
+        });
       }
 
       function newGame() {
@@ -450,6 +634,7 @@
         movesEl.textContent = '0';
         updateTimerDisplay();
         winBanner.classList.remove('show');
+        if (document.getElementById('pzRecordBadge')) document.getElementById('pzRecordBadge').classList.remove('show');
         
         tiles = shuffle(solvedState());
         buildBoard();
