@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>My Games Portfolio</title>
-    <script src="storage.js?v=23"></script>
+    <script src="storage.js?v=27"></script>
     <style>
       :root {
         --bg: #0b1020;
@@ -1064,7 +1064,7 @@
     <!-- SAYTGA KIRISH EKRANI (AUTH GATE) -->
     <div id="authGate" class="auth-gate">
       <div class="auth-gate-card">
-        <div class="gate-brand"><span class="dot"></span> azadbei.dev</div>
+        <div class="gate-brand"><span class="dot"></span> azadbei.uz</div>
         <p class="gate-subtitle">
           Saytdan foydalanish uchun profilingizga kiring. Agar profilingiz bo'lmasa, yangi profil oching.
         </p>
@@ -1118,7 +1118,7 @@
 
       <!-- Header -->
       <header class="topbar">
-        <div class="brand"><span class="dot"></span> azadbei.dev</div>
+        <div class="brand"><span class="dot"></span> azadbei.uz</div>
         <div class="topbar-right">
           <a href="profile.html" class="active-user-pill" title="Profil sahifasi">
             <span class="user-dot" id="headerUserDot"></span>
@@ -1242,15 +1242,10 @@
         </div>
 
         <div class="modal-score-info">
-          <span class="diff-pill" id="modalDifficulty">Qiyinlik: O'rtacha</span>
           <span class="max-score-pill" id="modalMetricRule">Urinish va vaqt</span>
         </div>
 
-        <div class="modal-tech">
-          <span class="tag">HTML</span>
-          <span class="tag">CSS</span>
-          <span class="tag">JavaScript</span>
-        </div>
+
         <p class="modal-desc" id="modalDesc">Tavsif...</p>
         <button class="launch-btn" id="launchBtn">
           <svg class="btn-icon-svg" viewBox="0 0 24 24">
@@ -1356,18 +1351,20 @@
         gateSelectedColor = btn.dataset.color;
       });
 
-      document.getElementById('gateLoginForm').addEventListener('submit', (e) => {
+      document.getElementById('gateLoginForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const name = document.getElementById('gateLoginName').value;
         const pass = document.getElementById('gateLoginPassword').value;
-        const res = loginWithCredentials(name, pass);
+        const res = typeof loginFromCloudOrLocal === 'function'
+          ? await loginFromCloudOrLocal(name, pass)
+          : loginWithCredentials(name, pass);
         if (!res.ok) {
           document.getElementById('gateLoginError').textContent = res.error;
           return;
         }
         document.getElementById('gateLoginPassword').value = '';
         syncAllLocalProfilesToCloud();
-      checkAuthAndBoot();
+        checkAuthAndBoot();
       });
 
       document.getElementById('gateRegisterForm').addEventListener('submit', (e) => {
@@ -1459,11 +1456,7 @@
                   <h3>${game.title}</h3>
                   <p>${game.description}</p>
                 </div>
-                <div class="tag-row">
-                  <span class="tag">HTML</span>
-                  <span class="tag">CSS</span>
-                  <span class="tag">JS</span>
-                </div>
+
               </article>
             `;
           })
@@ -1474,7 +1467,7 @@
       let cachedTopLeaderboardBundle = null;
 
       const TOP_CATEGORY_LABELS = {
-        'all': "Barcha profillar (o'yinlar soni bo'yicha)",
+        'all': 'Barcha profillar (shaxsiy rekordlar)',
         'MemoFruit': 'MemoFruit — eng kam urinish va tez vaqt',
         'Rangli Topishmoq': 'Rangli Topishmoq — eng koʻp topilgan ranglar',
         '15 Puzzle': '15 Puzzle — eng kam yurish va tez vaqt'
@@ -1523,10 +1516,10 @@
                 <div class="lb-avatar" style="background:${item.avatarColor}">${(item.name || 'U').charAt(0).toUpperCase()}</div>
                 <div class="lb-info">
                   <div class="lb-name">${item.name} ${item.isCurrentUser ? '(Siz)' : ''}</div>
-                  <div class="lb-games">${item.subText || ''}</div>
+                  ${item.subText ? `<div class="lb-games">${item.subText}</div>` : ''}
                 </div>
               </div>
-              <div class="lb-score">${item.metricText || ''}</div>
+              ${item.metricText ? `<div class="lb-score">${item.metricText}</div>` : ''}
             </div>
           `;
         }).join('');
@@ -1695,7 +1688,6 @@
           <span>Yaratilgan: ${game.date}</span>
         `;
         
-        document.getElementById('modalDifficulty').textContent = `Qiyinlik: ${game.difficulty}`;
         document.getElementById('modalMetricRule').textContent = `Hisoblanadi: ${game.metricLabel}`;
         document.getElementById('modalDesc').textContent = game.description;
         document.getElementById('gameModal').style.display = 'flex';
