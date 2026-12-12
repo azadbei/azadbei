@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Profil — Azadbei</title>
-    <script src="storage.js?v=23"></script>
+    <script src="storage.js?v=27"></script>
     <style>
       :root {
         --bg: #0b1020;
@@ -674,7 +674,7 @@
   </head>
   <body>
     <header class="topbar">
-      <div class="brand"><span class="dot"></span> azadbei.dev</div>
+      <div class="brand"><span class="dot"></span> azadbei.uz</div>
       <a href="index.html" class="header-home-btn">← Bosh sahifa</a>
     </header>
 
@@ -889,7 +889,7 @@
       let cachedTopLeaderboardBundle = null;
 
       const TOP_CATEGORY_LABELS = {
-        'all': "Barcha profillar (o'yinlar soni bo'yicha)",
+        'all': 'Barcha profillar (shaxsiy rekordlar)',
         'MemoFruit': 'MemoFruit — eng kam urinish va tez vaqt',
         'Rangli Topishmoq': 'Rangli Topishmoq — eng koʻp topilgan ranglar',
         '15 Puzzle': '15 Puzzle — eng kam yurish va tez vaqt'
@@ -940,10 +940,10 @@
                 <div class="lb-avatar" style="background:${item.avatarColor}">${(item.name || 'U').charAt(0).toUpperCase()}</div>
                 <div class="lb-info">
                   <div class="lb-name">${item.name} ${item.isCurrentUser ? '(Siz)' : ''}</div>
-                  <div class="lb-games">${item.subText || ''}</div>
+                  ${item.subText ? `<div class="lb-games">${item.subText}</div>` : ''}
                 </div>
               </div>
-              <div class="lb-score">${item.metricText || ''}</div>
+              ${item.metricText ? `<div class="lb-score">${item.metricText}</div>` : ''}
             </div>
           `;
         }).join('');
