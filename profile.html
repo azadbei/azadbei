@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Profil — Azadbei</title>
-    <script src="storage.js?v=27"></script>
+    <script src="storage.js?v=33"></script>
     <style>
       :root {
         --bg: #0b1020;
@@ -670,9 +670,71 @@
         .pass-grid { grid-template-columns: 1fr; }
         .settings-header { flex-direction: column; align-items: flex-start; }
       }
+    
+      /* White Liquid Glass override */
+      :root {
+        --bg: #eef2f8;
+        --card: rgba(255, 255, 255, 0.58);
+        --subcard: rgba(255, 255, 255, 0.55);
+        --muted: #64748b;
+        --text: #0f172a;
+        --primary: #0284c7;
+        --primary-dark: #0369a1;
+        --border: rgba(148, 163, 184, 0.28);
+      }
+      body {
+        background:
+          radial-gradient(circle at 12% 12%, rgba(125, 211, 252, 0.35), transparent 44%),
+          radial-gradient(circle at 88% 20%, rgba(196, 181, 253, 0.32), transparent 46%),
+          radial-gradient(circle at 60% 88%, rgba(251, 146, 60, 0.24), transparent 45%),
+          #eef2f8 !important;
+        color: #0f172a !important;
+      }
+      .topbar {
+        background: rgba(255, 255, 255, 0.62) !important;
+        backdrop-filter: blur(24px) saturate(190%) !important;
+        border-bottom: 1px solid #ffffff !important;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06) !important;
+      }
+      .brand, .player-identity h2, h3, strong { color: #0f172a !important; }
+      .header-home-btn, .player-card, .section-card, .card, .stat-box, .tab-bar, .lb-row, .hist-item {
+        background: rgba(255, 255, 255, 0.56) !important;
+        backdrop-filter: blur(22px) saturate(185%) !important;
+        border: 1px solid #ffffff !important;
+        outline: 1px solid rgba(148, 163, 184, 0.22) !important;
+        box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06), inset 0 1px 0 #ffffff !important;
+        color: #0f172a !important;
+      }
+      .tab-btn { color: #475569 !important; }
+      .tab-btn.active {
+        background: rgba(255, 255, 255, 0.92) !important;
+        color: #0f172a !important;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08) !important;
+      }
+      .level-badge {
+        background: rgba(224, 242, 254, 0.85) !important;
+        border-color: #ffffff !important;
+        color: #0284c7 !important;
+      }
+      .play-shortcut-btn {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(224, 242, 254, 0.8)) !important;
+        color: #0f172a !important;
+        border: 1px solid #ffffff !important;
+        outline: 1px solid rgba(2, 132, 199, 0.35) !important;
+      }
+      input, select {
+        background: rgba(255, 255, 255, 0.78) !important;
+        color: #0f172a !important;
+        border: 1px solid #ffffff !important;
+        outline: 1px solid rgba(148, 163, 184, 0.28) !important;
+      }
+
     </style>
   </head>
   <body>
+
+  
+
     <header class="topbar">
       <div class="brand"><span class="dot"></span> azadbei.uz</div>
       <a href="index.html" class="header-home-btn">← Bosh sahifa</a>
