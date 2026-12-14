@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-  <script src="storage.js?v=21"></script>
+  <script src="storage.js?v=33"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>15 Puzzle — Stamp Press</title>
@@ -10,277 +10,210 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@400;600;800&family=Space+Mono:wght@400;700&display=swap">
   
   <style>
-    /* ====================================================
-       1. O'ZGARUVCHILAR (CSS Variables)
-    ==================================================== */
-    :root {
-      --ink: #211d18;
-      --paper: #e9e0cc;
-      --paper-dim: #dcd0b4;
-      --charcoal: #1c1a17;
-      --charcoal-2: #262320;
-      --brass: #b8892f;
-      --brass-bright: #d6a94a;
-      --moss: #6f8f6a;
-      --moss-bright: #8fb489;
-    }
 
-    * {
-      box-sizing: border-box;
-    }
+:root {
+  --ink: #0f172a;
+  --paper: rgba(255, 255, 255, 0.86);
+  --paper-dim: rgba(241, 245, 249, 0.76);
+  --brass: #0284c7;
+  --brass-bright: #0369a1;
+  --moss: #16a34a;
+  --moss-bright: #15803d;
+}
 
-    /* ====================================================
-       2. SAHIFA HAMDA ASOSIY FON DIZAYNI
-    ==================================================== */
-    html, body {
-      margin: 0;
-      padding: 0;
-      height: 100%;
-      background:
-        radial-gradient(ellipse at 20% -10%, #2c2823 0%, transparent 55%),
-        radial-gradient(ellipse at 90% 110%, #26221d 0%, transparent 50%),
-        var(--charcoal);
-      font-family: 'Bitter', Georgia, serif;
-      color: var(--paper);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
+* { box-sizing: border-box; }
 
-    .press {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 18px;
-      padding: 36px 40px 30px;
-      background: var(--charcoal-2);
-      border-radius: 10px;
-      box-shadow:
-        0 1px 0 rgba(255, 255, 255, 0.04) inset,
-        0 30px 60px -20px rgba(0, 0, 0, 0.7),
-        0 0 0 1px rgba(255, 255, 255, 0.03);
-      position: relative;
-    }
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background:
+    radial-gradient(circle at 14% 12%, rgba(125, 211, 252, 0.36), transparent 44%),
+    radial-gradient(circle at 88% 20%, rgba(196, 181, 253, 0.32), transparent 46%),
+    radial-gradient(circle at 55% 88%, rgba(251, 146, 60, 0.22), transparent 46%),
+    #eef2f8;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
 
-    .plate-label {
-      letter-spacing: 0.34em;
-      font-family: 'Space Mono', monospace;
-      font-size: 11px;
-      text-transform: uppercase;
-      color: var(--brass);
-      opacity: 0.85;
-    }
+.press {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 28px 30px 26px;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.64), rgba(255, 255, 255, 0.36));
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border-radius: 32px;
+  border: 1px solid #ffffff;
+  outline: 1px solid rgba(148, 163, 184, 0.28);
+  box-shadow: 0 24px 52px rgba(15, 23, 42, 0.11), inset 0 1.5px 0 #ffffff;
+  position: relative;
+}
 
-    h1 {
-      margin: 0;
-      font-size: 28px;
-      font-weight: 800;
-      letter-spacing: 0.01em;
-      color: var(--paper);
-    }
-    h1 em {
-      font-style: normal;
-      color: var(--brass-bright);
-    }
+.plate-label {
+  letter-spacing: 0.22em;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #0284c7;
+}
 
-    /* ====================================================
-       3. STATISTIKA VA O'YIN MAYDONI (GRID)
-    ==================================================== */
-    .stats {
-      display: flex;
-      gap: 28px;
-      font-family: 'Space Mono', monospace;
-      font-size: 13px;
-      color: rgba(233, 224, 204, 0.65);
-      margin-top: -6px;
-    }
-    .stats b {
-      color: var(--paper);
-      font-size: 15px;
-    }
+h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 900;
+  color: #0f172a;
+}
 
-    .board {
-      width: min(88vw, 380px);
-      height: min(88vw, 380px);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      grid-template-rows: repeat(4, 1fr);
-      gap: 8px;
-      padding: 10px;
-      background:
-        repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.15) 0 2px, transparent 2px 6px),
-        #14120f;
-      border-radius: 8px;
-      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(0, 0, 0, 0.5);
-      position: relative;
-    }
+h1 em {
+  font-style: normal;
+  background: linear-gradient(120deg, #0284c7, #7c3aed);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
 
-    /* ====================================================
-       4. PUZZLE TOSHLARI (TILES) DIZAYNI
-    ==================================================== */
-    .tile {
-      position: relative;
-      border-radius: 5px;
-      background: linear-gradient(155deg, var(--paper) 0%, var(--paper-dim) 100%);
-      color: var(--ink);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Bitter', serif;
-      font-weight: 800;
-      font-size: clamp(22px, 6vw, 34px);
-      cursor: pointer;
-      user-select: none;
-      box-shadow:
-        0 3px 0 rgba(0, 0, 0, 0.35),
-        0 6px 10px rgba(0, 0, 0, 0.35),
-        inset 0 0 0 1px rgba(0, 0, 0, 0.08);
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
-      transform-origin: center;
-    }
+.stats {
+  display: flex;
+  gap: 24px;
+  font-size: 13px;
+  color: #475569;
+  padding: 7px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid #ffffff;
+  outline: 1px solid rgba(148, 163, 184, 0.2);
+}
 
-    .tile::before {
-      content: '';
-      position: absolute;
-      inset: 5px;
-      border: 1.5px solid rgba(33, 29, 24, 0.18);
-      border-radius: 3px;
-      pointer-events: none;
-    }
+.stats b { color: #0f172a; font-size: 14.5px; }
 
-    .tile:hover {
-      transform: translateY(-2px);
-      box-shadow:
-        0 5px 0 rgba(0, 0, 0, 0.35),
-        0 10px 16px rgba(0, 0, 0, 0.4),
-        inset 0 0 0 1px rgba(0, 0, 0, 0.08);
-    }
+.board {
+  width: min(86vw, 360px);
+  height: min(86vw, 360px);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 8px;
+  padding: 10px;
+  background: rgba(15, 23, 42, 0.06);
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: inset 0 2px 10px rgba(15, 23, 42, 0.06);
+  position: relative;
+}
 
-    .tile:active {
-      transform: translateY(1px) scale(0.98);
-    }
+.tile {
+  position: relative;
+  border-radius: 14px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.68));
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: clamp(22px, 5.8vw, 32px);
+  cursor: pointer;
+  user-select: none;
+  border: 1px solid #ffffff;
+  outline: 1px solid rgba(148, 163, 184, 0.22);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08), inset 0 1.5px 0 #ffffff;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
 
-    .tile.empty {
-      background: transparent;
-      box-shadow: none;
-      cursor: default;
-      pointer-events: none;
-    }
-    .tile.empty::before {
-      display: none;
-    }
+.tile:hover {
+  transform: translateY(-2px);
+  background: #ffffff;
+  box-shadow: 0 10px 20px rgba(15, 23, 42, 0.12);
+}
 
-    /* ====================================================
-       5. TUGMALAR VA G'ALABA OYNASI
-    ==================================================== */
-    .controls {
-      display: flex;
-      gap: 12px;
-      margin-top: 2px;
-      width: 100%;
-    }
+.tile:active { transform: translateY(1px) scale(0.97); }
 
-    button {
-      font-family: 'Space Mono', monospace;
-      font-size: 12px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      padding: 11px 20px;
-      border-radius: 5px;
-      border: 1px solid rgba(233, 224, 204, 0.15);
-      background: rgba(233, 224, 204, 0.04);
-      color: var(--paper);
-      cursor: pointer;
-      transition: all 0.15s ease;
-      flex: 1;
-    }
-    button:hover {
-      background: rgba(233, 224, 204, 0.09);
-      border-color: rgba(233, 224, 204, 0.3);
-    }
+.tile.correct {
+  background: linear-gradient(155deg, rgba(240, 253, 244, 0.95), rgba(220, 252, 231, 0.82));
+  outline: 1.5px solid rgba(22, 163, 74, 0.45);
+}
 
-    button.primary {
-      background: var(--brass);
-      color: var(--charcoal);
-      border-color: var(--brass);
-      font-weight: 700;
-    }
-    button.primary:hover {
-      background: var(--brass-bright);
-      border-color: var(--brass-bright);
-    }
+.tile.empty {
+  background: transparent;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  cursor: default;
+  pointer-events: none;
+}
 
-    .win-banner {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      background: rgba(20, 18, 15, 0.92);
-      border-radius: 10px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.3s ease;
-      z-index: 10;
-    }
-    .win-banner.show {
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .win-banner .big {
-      font-size: 32px;
-      font-weight: 800;
-      color: var(--moss-bright);
-      letter-spacing: 0.02em;
-    }
-    .win-banner .small {
-      font-family: 'Space Mono', monospace;
-      font-size: 13px;
-      color: rgba(233, 224, 204, 0.7);
-      letter-spacing: 0.05em;
-    }
-  
-    .tile.correct {
-      box-shadow:
-        0 3px 0 rgba(0, 0, 0, 0.35),
-        0 6px 10px rgba(0, 0, 0, 0.35),
-        inset 0 0 0 2px rgba(111, 143, 106, 0.65);
-    }
-    .record-badge {
-      display: none;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(214, 169, 74, 0.2);
-      border: 1px solid rgba(214, 169, 74, 0.55);
-      color: var(--brass-bright);
-      font-family: 'Space Mono', monospace;
-      font-size: 11px;
-      font-weight: 700;
-    }
-    .record-badge.show { display: inline-block; }
-    .share-btn {
-      margin-top: 8px;
-      flex: 0;
-      padding: 8px 14px;
-      font-size: 11px;
-      background: rgba(233, 224, 204, 0.12);
-      border-color: rgba(233, 224, 204, 0.32);
-    }
-    #confettiCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 60;
-    }
+.controls {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+}
 
-  </style>
+button {
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 11px 18px;
+  border-radius: 999px;
+  border: 1px solid #ffffff;
+  outline: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(255, 255, 255, 0.65);
+  color: #0f172a;
+  cursor: pointer;
+  flex: 1;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06), inset 0 1px 0 #ffffff;
+}
+
+button.primary {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(224, 242, 254, 0.8));
+  outline-color: rgba(2, 132, 199, 0.35);
+  box-shadow: 0 8px 20px rgba(2, 132, 199, 0.14), inset 0 1.5px 0 #ffffff;
+}
+
+.win-banner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(248, 250, 252, 0.88);
+  backdrop-filter: blur(18px);
+  border-radius: 22px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  z-index: 10;
+}
+
+.win-banner.show { opacity: 1; pointer-events: auto; }
+.win-banner .big { font-size: 30px; font-weight: 900; color: #16a34a; }
+.win-banner .small { font-size: 13px; color: #475569; font-weight: 600; }
+
+.record-badge {
+  display: none;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(254, 243, 199, 0.92);
+  border: 1px solid #f59e0b;
+  color: #b45309;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.record-badge.show { display: inline-block; }
+.share-btn { margin-top: 6px; flex: 0; padding: 8px 16px; font-size: 12px; }
+#confettiCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; }
+
+</style>
 </head>
 <body>
+
+  
+
   <canvas id="confettiCanvas"></canvas>
 
   <!-- O'yinning asosiy qutisi -->
