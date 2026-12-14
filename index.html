@@ -1,1762 +1,1581 @@
 <!DOCTYPE html>
 <html lang="uz">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My Games Portfolio</title>
-    <script src="storage.js?v=27"></script>
-    <style>
-      :root {
-        --bg: #0b1020;
-        --panel: rgba(17, 24, 39, 0.9);
-        --card: rgba(15, 23, 42, 0.9);
-        --muted: #94a3b8;
-        --text: #e2e8f0;
-        --primary: #f97316;
-        --border: rgba(148, 163, 184, 0.2);
-      }
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>azadbei.uz — Shaxsiy Brend &amp; Interaktiv Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas-bg: #eef2f8;
+      --glass-tint: rgba(255, 255, 255, 0.42);
+      --glass-tint-hover: rgba(255, 255, 255, 0.62);
+      --glass-rim-bright: rgba(255, 255, 255, 0.96);
+      --glass-rim-edge: rgba(148, 163, 184, 0.34);
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --accent-blue: #0284c7;
+      --accent-violet: #7c3aed;
+      --accent-amber: #ea580c;
+      --accent-emerald: #16a34a;
+    }
 
-      * {
-        box-sizing: border-box;
-      }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-      html {
-        scroll-behavior: smooth;
-      }
+    html {
+      scroll-behavior: smooth;
+    }
 
-      body {
-        margin: 0;
-        min-height: 100vh;
-        font-family: Arial, Helvetica, sans-serif;
-        background: linear-gradient(135deg, #0b1020 0%, #111827 35%, #1f2937 100%);
-        color: var(--text);
-        display: flex;
-        flex-direction: column;
-      }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(125, 211, 252, 0.35), transparent 42%),
+        radial-gradient(circle at 90% 18%, rgba(196, 181, 253, 0.32), transparent 44%),
+        radial-gradient(circle at 65% 85%, rgba(134, 239, 172, 0.24), transparent 45%),
+        var(--canvas-bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.55;
+    }
 
-      /* --- AUTH GATE OVERLAY --- */
-      .auth-gate {
+    /* ===== REFRACTIVE LIQUID LAYERS BEHIND GLASS ===== */
+    .ambient-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(58px);
+      will-change: transform;
+      animation: floatLiquid 18s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 420px;
+      height: 420px;
+      top: -80px;
+      left: -60px;
+      background: radial-gradient(circle at 35% 35%, rgba(56, 189, 248, 0.42), rgba(255, 255, 255, 0.2) 70%, transparent 80%);
+    }
+
+    .orb-2 {
+      width: 460px;
+      height: 460px;
+      top: 26%;
+      right: -110px;
+      background: radial-gradient(circle at 40% 40%, rgba(168, 85, 247, 0.34), rgba(255, 255, 255, 0.18) 70%, transparent 80%);
+      animation-delay: -6s;
+      animation-duration: 22s;
+    }
+
+    .orb-3 {
+      width: 400px;
+      height: 400px;
+      bottom: -90px;
+      left: 22%;
+      background: radial-gradient(circle at 40% 40%, rgba(251, 146, 60, 0.32), rgba(255, 255, 255, 0.2) 70%, transparent 80%);
+      animation-delay: -11s;
+      animation-duration: 20s;
+    }
+
+    /* Subtle refractive grid so glass blur & distortion are clearly visible */
+    .glass-grid-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(ellipse at center, black 35%, transparent 88%);
+      -webkit-mask-image: radial-gradient(ellipse at center, black 35%, transparent 88%);
+    }
+
+    @keyframes floatLiquid {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(34px, -26px, 0) scale(1.08); }
+      100% { transform: translate3d(-24px, 30px, 0) scale(0.95); }
+    }
+
+    /* ===== TRUE TRANSLUCENT WHITE LIQUID GLASS CARD ===== */
+    .glass-panel {
+      position: relative;
+      background: linear-gradient(
+        140deg,
+        rgba(255, 255, 255, 0.56) 0%,
+        rgba(255, 255, 255, 0.32) 52%,
+        rgba(255, 255, 255, 0.48) 100%
+      );
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid var(--glass-rim-bright);
+      outline: 1px solid var(--glass-rim-edge);
+      box-shadow:
+        0 20px 44px rgba(15, 23, 42, 0.09),
+        0 4px 12px rgba(15, 23, 42, 0.04),
+        inset 0 1.5px 0 0 rgba(255, 255, 255, 0.98),
+        inset 0 -1.5px 0 0 rgba(255, 255, 255, 0.55);
+      border-radius: 28px;
+      overflow: hidden;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease, box-shadow 0.36s ease;
+    }
+
+    /* Cursor spotlight lens */
+    .glass-panel::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: radial-gradient(
+        340px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 255, 255, 0.78),
+        rgba(255, 255, 255, 0.14) 48%,
+        transparent 75%
+      );
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    /* Diagonal liquid glass reflection streak */
+    .glass-panel::after {
+      content: '';
+      position: absolute;
+      top: -10%;
+      left: -70%;
+      width: 42%;
+      height: 120%;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.48),
+        transparent
+      );
+      transform: skewX(-22deg);
+      pointer-events: none;
+      transition: left 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-panel:hover::before {
+      opacity: 1;
+    }
+
+    .glass-panel:hover::after {
+      left: 130%;
+    }
+
+    .glass-panel:hover {
+      background: linear-gradient(
+        140deg,
+        rgba(255, 255, 255, 0.68) 0%,
+        rgba(255, 255, 255, 0.42) 52%,
+        rgba(255, 255, 255, 0.58) 100%
+      );
+      box-shadow:
+        0 26px 56px rgba(15, 23, 42, 0.12),
+        0 6px 16px rgba(15, 23, 42, 0.05),
+        inset 0 1.5px 0 0 #ffffff,
+        inset 0 -1.5px 0 0 rgba(255, 255, 255, 0.7);
+    }
+
+    /* ===== LAYOUT WRAPPER ===== */
+    .shell {
+      position: relative;
+      z-index: 2;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 18px 18px 98px;
+    }
+
+    /* ===== FLOATING TRANSLUCENT WHITE GLASS NAVBAR ===== */
+    .glass-nav {
+      position: sticky;
+      top: 14px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      margin-bottom: 28px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.54);
+      backdrop-filter: blur(28px) saturate(195%);
+      -webkit-backdrop-filter: blur(28px) saturate(195%);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      outline: 1px solid rgba(148, 163, 184, 0.26);
+      box-shadow:
+        0 14px 32px rgba(15, 23, 42, 0.08),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-orb {
+      width: 32px;
+      height: 32px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(186, 230, 253, 0.65) 55%, rgba(233, 213, 255, 0.72) 100%);
+      border: 1px solid #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: #0f172a;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.09), inset 0 1.5px 0 #ffffff;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      transition: color 0.25s ease, background 0.25s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.65);
+    }
+
+    .nav-game-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1px solid #ffffff;
+      outline: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(14px);
+      color: #0f172a;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08), inset 0 1px 0 #ffffff;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease;
+    }
+
+    .nav-game-pill:hover {
+      transform: scale(1.04);
+      background: rgba(255, 255, 255, 0.88);
+    }
+
+    @media (max-width: 720px) {
+      .nav-links { display: none; }
+    }
+
+    /* ===== HERO STAGGER CHOREOGRAPHY ===== */
+    .stagger-in {
+      opacity: 0;
+      transform: translateY(22px) scale(0.985);
+      animation: staggerUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .d-1 { animation-delay: 0.06s; }
+    .d-2 { animation-delay: 0.16s; }
+    .d-3 { animation-delay: 0.26s; }
+
+    @keyframes staggerUp {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 20px;
+      align-items: stretch;
+      margin-bottom: 34px;
+    }
+
+    @media (max-width: 860px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hero-main {
+      padding: 34px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.58);
+      backdrop-filter: blur(12px);
+      border: 1px solid #ffffff;
+      outline: 1px solid rgba(22, 163, 74, 0.22);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05), inset 0 1px 0 #ffffff;
+      color: #15803d;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.6);
+      animation: pulseRing 2s infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.5); }
+      70% { box-shadow: 0 0 0 9px rgba(22, 163, 74, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+    }
+
+    .hero-title {
+      font-size: clamp(1.95rem, 4.2vw, 3rem);
+      font-weight: 900;
+      line-height: 1.12;
+      letter-spacing: -0.035em;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(120deg, #0284c7 10%, #7c3aed 55%, #ea580c 95%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+      max-width: 54ch;
+      margin-bottom: 24px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+
+    .btn-glass-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 16px;
+      border: 1px solid #ffffff;
+      outline: 1px solid rgba(14, 165, 233, 0.35);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(224, 242, 254, 0.72));
+      backdrop-filter: blur(16px);
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 0.92rem;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow:
+        0 10px 24px rgba(2, 132, 199, 0.14),
+        inset 0 1.5px 0 #ffffff;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .btn-glass-primary:hover {
+      transform: translateY(-2px) scale(1.02);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(224, 242, 254, 0.85));
+      box-shadow: 0 16px 32px rgba(2, 132, 199, 0.2);
+    }
+
+    .btn-glass-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 20px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      outline: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(255, 255, 255, 0.42);
+      backdrop-filter: blur(16px);
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease;
+    }
+
+    .btn-glass-secondary:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .metric-box {
+      padding: 11px 12px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      outline: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04), inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .metric-num {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+    }
+
+    .metric-lbl {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    /* ===== INTERACTIVE WHITE GLASS SHOWCASE CARD ===== */
+    .hero-showcase {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .showcase-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      padding: 5px;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+
+    .sc-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 8px 6px;
+      border-radius: 13px;
+      cursor: pointer;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sc-tab.active {
+      background: rgba(255, 255, 255, 0.88);
+      color: #0f172a;
+      border: 1px solid #ffffff;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.09), inset 0 1px 0 #ffffff;
+    }
+
+    .showcase-stage {
+      flex: 1;
+      border-radius: 22px;
+      padding: 20px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.34));
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      outline: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.98), 0 10px 24px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .showcase-stage.switching {
+      opacity: 0.25;
+      transform: scale(0.97);
+    }
+
+    .sc-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid #ffffff;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08), inset 0 1.5px 0 #ffffff;
+      margin-bottom: 14px;
+    }
+
+    .sc-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .sc-desc {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .sc-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .sc-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05), inset 0 1px 0 #ffffff;
+      color: #1e293b;
+    }
+
+    /* ===== SCROLL REVEAL ===== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ===== SECTION HEADERS ===== */
+    .sec-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 44px 0 20px;
+    }
+
+    .sec-kicker {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent-blue);
+      margin-bottom: 4px;
+    }
+
+    .sec-title {
+      font-size: clamp(1.35rem, 2.8vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: #0f172a;
+    }
+
+    /* ===== MORPHING WHITE GLASS FILTER BAR ===== */
+    .filter-bar {
+      position: relative;
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      outline: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06), inset 0 1px 0 #ffffff;
+    }
+
+    .filter-pill-indicator {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      height: calc(100% - 10px);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.09), inset 0 1px 0 #ffffff;
+      transition: transform 0.36s cubic-bezier(0.34, 1.35, 0.64, 1), width 0.36s cubic-bezier(0.34, 1.35, 0.64, 1);
+      pointer-events: none;
+    }
+
+    .filter-btn {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 0.25s ease;
+    }
+
+    .filter-btn.active {
+      color: #0f172a;
+    }
+
+    /* ===== PROJECTS GRID ===== */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 740px) {
+      .projects-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .project-card {
+      padding: 24px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transform-style: preserve-3d;
+    }
+
+    .project-card.hidden-card {
+      display: none;
+    }
+
+    .proj-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .proj-cat {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.66);
+      backdrop-filter: blur(12px);
+      border: 1px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05), inset 0 1px 0 #ffffff;
+      color: #1e293b;
+    }
+
+    .proj-arrow {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid #ffffff;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06), inset 0 1px 0 #ffffff;
+      color: #0f172a;
+      font-size: 0.9rem;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease;
+    }
+
+    .project-card:hover .proj-arrow {
+      transform: translate(2px, -2px) scale(1.08);
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    .proj-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .proj-desc {
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+    }
+
+    .proj-outcome {
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.48);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      font-size: 0.8rem;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* ===== WORKFLOW / APPROACH CARDS ===== */
+    .process-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 780px) {
+      .process-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .process-card {
+      padding: 22px;
+    }
+
+    .step-num {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #0284c7;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05), inset 0 1px 0 #ffffff;
+      display: inline-block;
+      margin-bottom: 12px;
+    }
+
+    .process-card h3 {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .process-card p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    /* ===== PLAYABLE ARCADE SECTION (WHITE LIQUID GLASS) ===== */
+    .arcade-wrap {
+      padding: 26px;
+      margin-top: 12px;
+    }
+
+    .arcade-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .arcade-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 780px) {
+      .arcade-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mini-game-card {
+      padding: 18px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.48);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      outline: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06), inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease;
+    }
+
+    .mini-game-card:hover {
+      transform: translateY(-4px);
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    .mg-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mg-emoji {
+      width: 44px;
+      height: 44px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      background: rgba(255, 255, 255, 0.76);
+      border: 1px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.07), inset 0 1.5px 0 #ffffff;
+    }
+
+    .mg-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .mg-meta {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .mg-play-btn {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px solid #ffffff;
+      outline: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(255, 255, 255, 0.74);
+      backdrop-filter: blur(12px);
+      color: #0f172a;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07), inset 0 1.5px 0 #ffffff;
+      transition: transform 0.2s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .mg-play-btn:hover {
+      background: rgba(255, 255, 255, 0.92);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.11);
+    }
+
+    /* ===== CONTACT WHITE GLASS BANNER ===== */
+    .contact-glass {
+      padding: 30px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 38px;
+    }
+
+    .contact-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* ===== WHITE GLASS MODALS ===== */
+    .glass-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(226, 232, 240, 0.55);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      transition: opacity 0.28s ease;
+    }
+
+    .glass-modal-backdrop.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .glass-modal-box {
+      width: 100%;
+      max-width: 560px;
+      padding: 26px;
+      border-radius: 28px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.64));
+      backdrop-filter: blur(30px) saturate(195%);
+      border: 1px solid #ffffff;
+      outline: 1px solid rgba(148, 163, 184, 0.28);
+      box-shadow: 0 28px 70px rgba(15, 23, 42, 0.16), inset 0 1.5px 0 #ffffff;
+      color: #0f172a;
+      transform: translateY(16px) scale(0.97);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-modal-backdrop.open .glass-modal-box {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid #ffffff;
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08), inset 0 1px 0 #ffffff;
+      color: #0f172a;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .cs-block {
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: inset 0 1px 0 #ffffff;
+      margin-bottom: 10px;
+    }
+
+    .cs-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-blue);
+      margin-bottom: 4px;
+    }
+
+    .cs-text {
+      font-size: 0.88rem;
+      color: #1e293b;
+    }
+
+    .game-frame-box {
+      max-width: 760px;
+      height: min(86vh, 680px);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .game-frame-box iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+      border-radius: 18px;
+      background: #eef2f8;
+    }
+
+    /* Mobile bottom white liquid glass dock */
+    .mobile-dock {
+      display: none;
+    }
+
+    @media (max-width: 720px) {
+      .mobile-dock {
         position: fixed;
-        inset: 0;
-        background: radial-gradient(circle at top, #1e293b 0%, #0b1020 75%);
-        z-index: 5000;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        padding: 16px;
-        overflow-y: auto;
-      }
-
-      .auth-gate.hidden {
-        display: none;
-      }
-
-      .auth-gate-card {
-        width: 100%;
-        max-width: 430px;
-        background: rgba(15, 23, 42, 0.96);
-        border: 1px solid rgba(249, 115, 22, 0.35);
+        bottom: 12px;
+        left: 14px;
+        right: 14px;
+        z-index: 60;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4px;
+        padding: 6px;
         border-radius: 24px;
-        padding: 28px 24px;
-        box-shadow: 0 30px 70px rgba(0, 0, 0, 0.7);
+        background: rgba(255, 255, 255, 0.62);
+        backdrop-filter: blur(28px) saturate(195%);
+        -webkit-backdrop-filter: blur(28px) saturate(195%);
+        border: 1px solid #ffffff;
+        outline: 1px solid rgba(148, 163, 184, 0.25);
+        box-shadow: 0 14px 36px rgba(15, 23, 42, 0.12), inset 0 1.5px 0 #ffffff;
       }
 
-      .gate-brand {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        font-weight: 800;
-        font-size: 1.25rem;
-        color: #fff;
-        margin-bottom: 6px;
-      }
-
-      .gate-brand .dot {
-        width: 11px;
-        height: 11px;
-        border-radius: 3px;
-        background: var(--primary);
-        transform: rotate(45deg);
-      }
-
-      .gate-subtitle {
-        text-align: center;
-        color: var(--muted);
-        font-size: 0.88rem;
-        line-height: 1.45;
-        margin: 0 0 20px;
-      }
-
-      .gate-tabs {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-        margin-bottom: 16px;
-        background: rgba(255, 255, 255, 0.03);
-        padding: 4px;
-        border-radius: 14px;
-        border: 1px solid var(--border);
-      }
-
-      .gate-tab {
-        padding: 10px;
-        border: none;
-        border-radius: 10px;
-        background: transparent;
-        color: var(--muted);
-        font-weight: 700;
-        font-size: 0.85rem;
-        cursor: pointer;
-        transition: all 0.2s;
-      }
-
-      .gate-tab.active {
-        background: linear-gradient(135deg, var(--primary), #ea580c);
-        color: #fff;
-      }
-
-      .gate-form {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-      }
-
-      .gate-field label {
-        display: block;
-        font-size: 0.78rem;
-        color: var(--muted);
-        margin-bottom: 5px;
-        font-weight: 600;
-      }
-
-      .gate-input {
-        width: 100%;
-        padding: 12px 14px;
-        border-radius: 12px;
-        border: 1px solid var(--border);
-        background: rgba(11, 16, 32, 0.9);
-        color: #fff;
-        font-size: 0.95rem;
-        outline: none;
-      }
-
-      .gate-input:focus {
-        border-color: var(--primary);
-      }
-
-      .gate-colors {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        margin-top: 2px;
-      }
-
-      .gate-swatch {
-        width: 28px;
-        height: 28px;
-        border-radius: 50%;
-        border: 2px solid transparent;
-        cursor: pointer;
-      }
-
-      .gate-swatch.selected {
-        border-color: #fff;
-        transform: scale(1.12);
-      }
-
-      .gate-error {
-        color: #f87171;
-        font-size: 0.82rem;
-        min-height: 18px;
-        text-align: center;
-      }
-
-      .gate-submit {
-        width: 100%;
-        padding: 13px;
-        border: none;
-        border-radius: 12px;
-        background: linear-gradient(135deg, var(--primary), #ea580c);
-        color: #fff;
-        font-weight: 800;
-        font-size: 0.95rem;
-        cursor: pointer;
-        margin-top: 2px;
-      }
-
-      /* --- ASOSIY SITE QISMI --- */
-      .app-shell.locked {
-        display: none;
-      }
-
-      .app-shell {
-        display: flex;
-        flex-direction: column;
-        min-height: 100vh;
-      }
-
-      /* --- HEADER --- */
-      .topbar {
-        width: 100%;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        background: rgba(11, 16, 32, 0.85);
-        border-bottom: 1px solid var(--border);
-        padding: 12px 20px;
-        position: sticky;
-        top: 0;
-        z-index: 100;
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-      }
-
-      .brand {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        font-weight: 700;
-        font-size: 18px;
-        color: #fff;
-        letter-spacing: -0.02em;
-        font-family: 'Space Grotesk', Arial, sans-serif;
-      }
-
-      .brand .dot {
-        width: 10px;
-        height: 10px;
-        border-radius: 3px;
-        background: var(--primary);
-        transform: rotate(45deg);
-      }
-
-      .topbar-right {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-
-      .active-user-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 5px 12px;
-        border-radius: 999px;
-        border: 1px solid var(--border);
-        background: rgba(255, 255, 255, 0.05);
-        color: var(--text);
+      .mobile-dock a {
         text-decoration: none;
-        font-size: 0.78rem;
-        font-weight: 600;
-        transition: border-color 0.2s, background 0.2s;
-      }
-
-      .active-user-pill:hover {
-        border-color: rgba(249, 115, 22, 0.5);
-        background: rgba(249, 115, 22, 0.12);
-      }
-
-      .user-dot {
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-        background: var(--primary);
-      }
-
-      .user-score-chip {
-        color: #fdba74;
-        font-weight: 700;
-      }
-
-      .container {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 20px 16px 76px;
-        flex: 1;
-        width: 100%;
-      }
-
-      /* --- HERO QISMI --- */
-      .hero-card {
-        background: linear-gradient(145deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.9));
-        border: 1px solid var(--border);
-        border-radius: 20px;
-        padding: 24px;
-        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
-        margin-bottom: 28px;
-      }
-
-      .hero-top {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        margin-bottom: 18px;
-      }
-
-      .hero-avatar {
-        width: 50px;
-        height: 50px;
-        border-radius: 14px;
-        background: var(--primary);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        font-size: 1.35rem;
-        font-weight: 800;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-        flex-shrink: 0;
-      }
-
-      .hero-title-group h1 {
-        margin: 0 0 3px;
-        font-size: 1.5rem;
-        font-weight: 800;
-        color: #fff;
-      }
-
-      .hero-title-group span {
-        font-size: 0.85rem;
-        color: var(--primary);
-        font-weight: 700;
-      }
-
-      .mini-stats {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 10px;
-        border-top: 1px solid var(--border);
-        padding-top: 16px;
-      }
-
-      .mini-stat {
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.05);
-        padding: 10px;
-        border-radius: 12px;
-        text-align: center;
-      }
-
-      .mini-stat strong {
-        display: block;
-        font-size: 1rem;
-        color: #fff;
-        margin-bottom: 2px;
-      }
-
-      .mini-stat span {
+        color: var(--text-secondary);
         font-size: 0.72rem;
-        color: var(--muted);
-      }
-
-      .portfolio-link-card {
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.05);
-        padding: 10px;
-        border-radius: 12px;
+        font-weight: 700;
+        padding: 8px 4px;
+        border-radius: 17px;
         text-align: center;
-        text-decoration: none;
-        color: inherit;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        transition: all 0.2s ease;
-        cursor: pointer;
-      }
-
-      .portfolio-link-card:hover {
-        background: rgba(249, 115, 22, 0.1);
-        border-color: rgba(249, 115, 22, 0.4);
-        transform: translateY(-2px);
-      }
-
-      .portfolio-link-card strong {
-        display: block;
-        font-size: 1rem;
-        color: var(--primary);
-        margin-bottom: 2px;
-      }
-
-      .portfolio-link-card span {
-        font-size: 0.72rem;
-        color: var(--muted);
-      }
-
-      .games-header {
-        margin: 8px 0 12px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      }
-
-      .games-header h2 {
-        margin: 0;
-        font-size: 1.3rem;
-      }
-
-      /* --- O'YINLAR GRID --- */
-      .games-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 16px;
-      }
-
-      .game-card {
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 18px;
-        padding: 16px;
-        cursor: pointer;
-        transition: transform 0.2s ease, border-color 0.2s ease;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-      }
-
-      .game-card:hover {
-        transform: translateY(-3px);
-        border-color: rgba(249, 115, 22, 0.5);
-      }
-
-      .game-card-top {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        margin-bottom: 12px;
-      }
-
-      .game-icon {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 44px;
-        height: 44px;
-        border-radius: 12px;
-        background: linear-gradient(135deg, rgba(249, 115, 22, 0.25), rgba(56, 189, 248, 0.25));
-        font-size: 1.4rem;
-        overflow: hidden;
-      }
-
-      .game-icon img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-      }
-
-      .best-score-badge {
-        font-size: 0.72rem;
-        padding: 4px 8px;
-        border-radius: 999px;
-        background: rgba(249, 115, 22, 0.14);
-        border: 1px solid rgba(249, 115, 22, 0.3);
-        color: #fed7aa;
-        font-weight: 700;
-      }
-
-      .game-card h3 {
-        margin: 0 0 6px;
-        font-size: 1.05rem;
-      }
-
-      .game-card p {
-        margin: 0 0 12px;
-        color: var(--muted);
-        font-size: 0.85rem;
-        line-height: 1.5;
-        min-height: 40px;
-      }
-
-      .tag-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 5px;
-        font-size: 0.75rem;
-      }
-
-      .tag {
-        display: inline-block;
-        padding: 3px 6px;
-        border-radius: 999px;
-        border: 1px solid rgba(34, 197, 94, 0.35);
-        background: rgba(34, 197, 94, 0.08);
-        color: #bbf7d0;
-      }
-
-      /* --- REYTING VA TARIX RO'YXATLARI --- */
-      .my-rank-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 5px 12px;
-        border-radius: 999px;
-        background: rgba(249, 115, 22, 0.14);
-        border: 1px solid rgba(249, 115, 22, 0.35);
-        color: #fed7aa;
-        font-size: 0.8rem;
-        font-weight: 700;
-      }
-
-      .lb-tabs {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 6px;
-        margin-bottom: 12px;
-        background: rgba(255, 255, 255, 0.03);
-        padding: 5px;
-        border-radius: 13px;
-        border: 1px solid rgba(255, 255, 255, 0.06);
-      }
-
-      .lb-tab-btn {
-        border: 1px solid transparent;
-        background: transparent;
-        color: var(--muted);
-        padding: 8px 6px;
-        border-radius: 9px;
-        font-size: 0.75rem;
-        font-weight: 700;
-        cursor: pointer;
-        transition: all 0.18s ease;
-        white-space: nowrap;
-        text-align: center;
-      }
-
-      .lb-tab-btn:hover {
-        color: #fff;
-        background: rgba(255, 255, 255, 0.04);
-      }
-
-      .lb-tab-btn.active {
-        background: rgba(249, 115, 22, 0.18);
-        border-color: rgba(249, 115, 22, 0.42);
-        color: #fed7aa;
-      }
-
-      .lb-subnote {
-        font-size: 0.73rem;
-        color: var(--muted);
-        text-align: left;
-        margin-bottom: 10px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 8px;
-      }
-
-      .lb-subnote span:last-child {
-        white-space: nowrap;
-        flex-shrink: 0;
-      }
-
-      .leaderboard-list, .history-list {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        text-align: left;
-        max-height: 54vh;
-        overflow-y: auto;
-        padding-right: 2px;
-      }
-
-      .lb-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 10px;
-        padding: 10px 12px;
-        border-radius: 12px;
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.05);
-      }
-
-      .lb-row.me {
-        border-color: rgba(249, 115, 22, 0.45);
-        background: rgba(249, 115, 22, 0.1);
-      }
-
-      .lb-left {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        min-width: 0;
-        flex: 1;
-      }
-
-      .lb-rank {
-        width: 26px;
-        height: 26px;
-        border-radius: 8px;
-        background: rgba(255, 255, 255, 0.06);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 800;
-        font-size: 0.78rem;
-        color: var(--muted);
-        flex-shrink: 0;
-      }
-
-      .lb-rank.top1 { background: rgba(250, 204, 21, 0.2); color: #fde047; }
-      .lb-rank.top2 { background: rgba(203, 213, 225, 0.2); color: #e2e8f0; }
-      .lb-rank.top3 { background: rgba(251, 146, 60, 0.2); color: #fdba74; }
-
-      .lb-avatar {
-        width: 30px;
-        height: 30px;
-        border-radius: 9px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 800;
-        font-size: 0.82rem;
-        color: #fff;
-        flex-shrink: 0;
-      }
-
-      .lb-info {
-        min-width: 0;
-        flex: 1;
-      }
-
-      .lb-name {
-        font-weight: 700;
-        font-size: 0.88rem;
-        color: #fff;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        margin-bottom: 2px;
-      }
-
-      .lb-games {
-        font-size: 0.7rem;
-        color: var(--muted);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-
-      .lb-score {
-        font-weight: 800;
-        font-size: 0.76rem;
-        color: #fdba74;
-        background: rgba(249, 115, 22, 0.14);
-        border: 1px solid rgba(249, 115, 22, 0.3);
-        padding: 4px 9px;
-        border-radius: 999px;
-        white-space: nowrap;
-        flex-shrink: 0;
-      }
-
-      @media (max-width: 480px) {
-        .modal-content {
-          padding: 18px 14px;
-        }
-        .lb-tabs {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 5px;
-        }
-        .lb-tab-btn {
-          padding: 7px 8px;
-          font-size: 0.74rem;
-        }
-        .lb-subnote {
-          font-size: 0.69rem;
-        }
-        .lb-row {
-          padding: 9px 10px;
-          gap: 8px;
-        }
-        .lb-rank {
-          width: 24px;
-          height: 24px;
-          font-size: 0.74rem;
-        }
-        .lb-avatar {
-          width: 28px;
-          height: 28px;
-          font-size: 0.78rem;
-        }
-        .lb-name {
-          font-size: 0.84rem;
-        }
-        .lb-games {
-          font-size: 0.67rem;
-        }
-        .lb-score {
-          font-size: 0.72rem;
-          padding: 4px 8px;
-        }
-      }
-
-      .history-item {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        padding: 11px 14px;
-        border-radius: 12px;
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.05);
-      }
-
-      .history-game {
-        font-weight: 700;
-        font-size: 0.92rem;
-        display: block;
-        margin-bottom: 2px;
-      }
-
-      .history-meta {
-        font-size: 0.76rem;
-        color: var(--muted);
-      }
-
-      .history-right {
-        text-align: right;
-        flex-shrink: 0;
-      }
-
-      .history-points {
-        display: inline-block;
-        font-weight: 800;
-        font-size: 0.84rem;
-        color: #4ade80;
-        background: rgba(34, 197, 94, 0.12);
-        border: 1px solid rgba(34, 197, 94, 0.3);
-        padding: 3px 9px;
-        border-radius: 999px;
-      }
-
-      .history-date {
-        display: block;
-        font-size: 0.68rem;
-        color: var(--muted);
-        margin-top: 3px;
-      }
-
-      .empty-history {
-        text-align: center;
-        padding: 20px 12px;
-        color: var(--muted);
-        font-size: 0.86rem;
-        border: 1px dashed rgba(148, 163, 184, 0.25);
-        border-radius: 12px;
-      }
-
-      /* --- TOAST XABARNOMA --- */
-      .score-toast {
-        position: fixed;
-        top: 66px;
-        right: 16px;
-        background: rgba(15, 23, 42, 0.96);
-        border: 1px solid rgba(34, 197, 94, 0.5);
-        color: #ecfdf5;
-        padding: 12px 16px;
-        border-radius: 14px;
-        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
-        z-index: 3000;
-        font-size: 0.85rem;
-        display: none;
-        align-items: center;
-        gap: 10px;
-      }
-
-      /* --- FOOTER --- */
-      footer {
-        width: 100%;
-        background: rgba(11, 16, 32, 0.98);
-        border-top: 1px solid var(--border);
-        padding: 10px 16px;
-        text-align: center;
-        backdrop-filter: blur(10px);
-        margin-top: auto;
-        position: sticky;
-        bottom: 0;
-        z-index: 100;
-      }
-
-      .footer-nav {
-        max-width: 420px;
-        margin: 0 auto;
-        display: flex;
-        justify-content: space-around;
-        align-items: center;
-      }
-
-      .nav-item {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        text-decoration: none;
-        color: var(--muted);
-        gap: 2px;
-        transition: color 0.2s ease;
-        cursor: pointer;
-        background: none;
-        border: none;
-        font-family: inherit;
-        padding: 0;
-      }
-
-      .nav-item svg {
-        width: 20px;
-        height: 20px;
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-      }
-
-      .nav-item span {
-        font-size: 0.65rem;
-        font-weight: 600;
-      }
-
-      .nav-item.active, .nav-item:hover {
-        color: var(--primary);
-      }
-
-      /* --- MODALLAR --- */
-      .modal-overlay {
-        position: fixed;
-        top: 0; left: 0; width: 100%; height: 100%;
-        background: rgba(0, 0, 0, 0.75);
-        display: none;
-        justify-content: center;
-        align-items: center;
-        z-index: 1000;
-        backdrop-filter: blur(6px);
-        padding: 16px;
-        overflow-y: auto;
-      }
-
-      .modal-content {
-        background: #111827;
-        padding: 24px;
-        border-radius: 20px;
-        width: 100%;
-        max-width: 480px;
-        color: white;
-        position: relative;
-        border: 1px solid var(--border);
-        box-shadow: 0 25px 50px rgba(0,0,0,0.6);
-        text-align: center;
-      }
-
-      .close-btn {
-        position: absolute;
-        top: 12px; right: 16px;
-        font-size: 26px;
-        cursor: pointer;
-        color: var(--muted);
-      }
-
-      .modal-head-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 8px;
-        margin-bottom: 14px;
-        padding-right: 22px;
-        flex-wrap: wrap;
-        text-align: left;
-      }
-
-      .modal-head-row h2 {
-        margin: 0;
-        font-size: 1.2rem;
-      }
-
-      .modal-logo {
-        width: 60px;
-        height: 60px;
-        margin: 0 auto 10px;
-        border-radius: 14px;
-        overflow: hidden;
-        background: rgba(255,255,255,0.05);
-      }
-
-      .modal-logo img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-      }
-
-      .modal-title {
-        font-size: 1.3rem;
-        margin: 0 0 6px;
-        cursor: pointer;
-        user-select: none;
-      }
-      
-      .modal-title:hover {
-        color: var(--primary);
-      }
-
-      .modal-date {
-        color: var(--muted);
-        font-size: 0.85rem;
-        margin-bottom: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-      }
-
-      .modal-date-icon {
-        width: 15px;
-        height: 15px;
-        stroke: var(--muted);
-        fill: none;
-        stroke-width: 2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-      }
-
-      .modal-score-info {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-        margin-bottom: 12px;
-      }
-
-      .max-score-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        padding: 5px 12px;
-        border-radius: 999px;
-        background: rgba(249, 115, 22, 0.16);
-        border: 1px solid rgba(249, 115, 22, 0.4);
-        color: #fed7aa;
-        font-size: 0.8rem;
-        font-weight: 700;
-      }
-
-      .diff-pill {
-        display: inline-flex;
-        align-items: center;
-        padding: 5px 11px;
-        border-radius: 999px;
-        background: rgba(56, 189, 248, 0.14);
-        border: 1px solid rgba(56, 189, 248, 0.35);
-        color: #bae6fd;
-        font-size: 0.78rem;
-        font-weight: 700;
-      }
-
-      .modal-tech {
-        display: flex;
-        justify-content: center;
-        gap: 6px;
-        margin-bottom: 14px;
-      }
-
-      .modal-desc {
-        color: var(--muted);
-        font-size: 0.9rem;
-        margin-bottom: 18px;
-        line-height: 1.4;
-      }
-
-      .launch-btn {
-        width: 100%;
-        padding: 12px;
-        background: linear-gradient(135deg, var(--primary), #ea580c);
-        color: white;
-        border: none;
-        border-radius: 12px;
-        font-size: 0.95rem;
-        font-weight: 700;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-      }
-
-      .btn-icon-svg {
-        width: 18px;
-        height: 18px;
-        stroke: currentColor;
-        fill: none;
-        stroke-width: 2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-      }
-
-      /* --- O'YIN MODALI --- */
-      .game-modal-overlay {
-        position: fixed;
-        top: 0; left: 0; width: 100%; height: 100%;
-        background: rgba(0, 0, 0, 0.9);
-        display: none;
-        justify-content: center;
-        align-items: center;
-        z-index: 2000;
-        backdrop-filter: blur(10px);
-        padding: 10px;
-      }
-
-      .game-modal-content {
-        background: #111827;
-        border-radius: 18px;
-        width: 100%;
-        max-width: 500px;
-        height: 98vh;
-        max-height: 820px;
-        position: relative;
-        border: 1px solid var(--border);
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-      }
-
-      .game-modal-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 10px 16px;
-        background: rgba(15, 23, 42, 0.95);
-        border-bottom: 1px solid var(--border);
-        flex-shrink: 0;
-      }
-
-      .game-modal-title {
-        font-size: 1rem;
-        font-weight: bold;
-        margin: 0;
-      }
-
-      .game-modal-close {
-        background: none;
-        border: none;
-        font-size: 22px;
-        cursor: pointer;
-        color: var(--muted);
-      }
-
-      .game-modal-content iframe {
-        width: 100%;
-        height: 100%;
-        flex: 1;
-        border: none;
-        background: #000;
-      }
-
-      @media (max-width: 768px) {
-        .games-grid {
-          grid-template-columns: repeat(2, 1fr);
-          gap: 12px;
-        }
-        .container {
-          padding: 12px 10px 72px;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <!-- SAYTGA KIRISH EKRANI (AUTH GATE) -->
-    <div id="authGate" class="auth-gate">
-      <div class="auth-gate-card">
-        <div class="gate-brand"><span class="dot"></span> azadbei.uz</div>
-        <p class="gate-subtitle">
-          Saytdan foydalanish uchun profilingizga kiring. Agar profilingiz bo'lmasa, yangi profil oching.
-        </p>
-
-        <div class="gate-tabs">
-          <button type="button" class="gate-tab active" id="gateLoginTab" onclick="switchGateTab('login')">Profilga kirish</button>
-          <button type="button" class="gate-tab" id="gateRegisterTab" onclick="switchGateTab('register')">Yangi profil ochish</button>
+        transition: all 0.25s ease;
+      }
+
+      .mobile-dock a:hover,
+      .mobile-dock a.active {
+        color: #0f172a;
+        background: rgba(255, 255, 255, 0.88);
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08), inset 0 1px 0 #ffffff;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-canvas">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="glass-grid-backdrop"></div>
+
+  <div class="shell">
+    <!-- FLOATING TRANSLUCENT WHITE GLASS NAVBAR -->
+    <header class="glass-nav stagger-in d-1">
+      <a href="#top" class="brand-mark">
+        <span class="brand-orb">A</span>
+        <span>azadbei.uz</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#projects">Loyihalar</a>
+        <a href="#approach">Yondashuv</a>
+        <a href="#arcade">O‘yin rejimi</a>
+        <a href="#contact">Aloqa</a>
+      </nav>
+      <button type="button" class="nav-game-pill" onclick="document.getElementById('arcade').scrollIntoView({behavior:'smooth'})">
+        🎮 O‘yin rejimi
+      </button>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section id="top" class="hero-grid">
+      <div class="glass-panel hero-main stagger-in d-2" data-tilt>
+        <div>
+          <div class="live-badge">
+            <span class="pulse-dot"></span>
+            <span>Oq Liquid Glass · Yangi g‘oyalar uchun ochiq</span>
+          </div>
+          <h1 class="hero-title">
+            Salom, men <span class="gradient-text">Azadbei</span> — interaktiv veb, botlar va vizual brend yarataman.
+          </h1>
+          <p class="hero-sub">
+            G‘oyani quruq matnda qoldirmayman: shaffof oq shisha qatlamli zamonaviy veb-ilovalar, qo‘l mehnatini qisqartiruvchi Telegram botlar va esda qolarli brend vizuallarini bitta tizimda birlashtiraman.
+          </p>
+          <div class="hero-actions">
+            <a href="#projects" class="btn-glass-primary">Tanlangan ishlarni ko‘rish ↗</a>
+            <a href="#contact" class="btn-glass-secondary">Bog‘lanish</a>
+          </div>
         </div>
 
-        <form id="gateLoginForm" class="gate-form">
-          <div class="gate-field">
-            <label for="gateLoginName">Profil nomi</label>
-            <input type="text" id="gateLoginName" class="gate-input" placeholder="Masalan: Azadbei" maxlength="28" required />
+        <div class="hero-metrics">
+          <div class="metric-box">
+            <div class="metric-num" data-count="12">0</div>
+            <div class="metric-lbl">Ishga tushgan loyiha</div>
           </div>
-          <div class="gate-field">
-            <label for="gateLoginPassword">Parol</label>
-            <input type="password" id="gateLoginPassword" class="gate-input" placeholder="Parolingizni kiriting" required />
+          <div class="metric-box">
+            <div class="metric-num" data-count="3">0</div>
+            <div class="metric-lbl">Asosiy yo‘nalish</div>
           </div>
-          <div class="gate-error" id="gateLoginError"></div>
-          <button type="submit" class="gate-submit">Kirish va saytni ochish</button>
-        </form>
+          <div class="metric-box">
+            <div class="metric-num" data-count="100">0</div>
+            <div class="metric-lbl">Mobil moslashuv %</div>
+          </div>
+        </div>
+      </div>
 
-        <form id="gateRegisterForm" class="gate-form" style="display:none;">
-          <div class="gate-field">
-            <label for="gateRegName">Yangi profil nomi (ingliz harflari, kamida 4 ta)</label>
-            <input type="text" id="gateRegName" class="gate-input" placeholder="Masalan: Azadbei" minlength="4" maxlength="20" pattern="[A-Za-z0-9_]{4,20}" title="Faqat ingliz harflari (A-Z, a-z) va raqamlar, kamida 4 ta belgi" required />
+      <!-- INTERACTIVE WHITE GLASS SHOWCASE CARD -->
+      <div class="glass-panel hero-showcase stagger-in d-3" data-tilt>
+        <div class="showcase-tabs" role="tablist">
+          <button type="button" class="sc-tab active" data-pillar="web">Web &amp; O‘yin</button>
+          <button type="button" class="sc-tab" data-pillar="bots">Botlar</button>
+          <button type="button" class="sc-tab" data-pillar="brand">Brending</button>
+        </div>
+
+        <div class="showcase-stage" id="showcaseStage">
+          <div>
+            <div class="sc-icon" id="scIcon">🧊</div>
+            <h2 class="sc-title" id="scTitle">Oq Liquid Glass Veb &amp; O‘yinlar</h2>
+            <p class="sc-desc" id="scDesc">
+              Telefonda silliq ishlovchi portfoliolar, shaffof oq shisha qatlamlar va jonli reyting tizimiga ega brauzer o‘yinlari.
+            </p>
           </div>
-          <div class="gate-field">
-            <label for="gateRegPassword">Parol o'rnating (kamida 4 belgi)</label>
-            <input type="password" id="gateRegPassword" class="gate-input" placeholder="Parol yarating" minlength="4" required />
+          <div class="sc-pills" id="scPills">
+            <span class="sc-pill">White Liquid Glass</span>
+            <span class="sc-pill">60fps Animatsiya</span>
+            <span class="sc-pill">Bulutli reyting</span>
           </div>
-          <div class="gate-field">
-            <label>Profil rangi</label>
-            <div class="gate-colors" id="gateColorPicker">
-              <button type="button" class="gate-swatch selected" data-color="#f97316" style="background:#f97316;"></button>
-              <button type="button" class="gate-swatch" data-color="#3b82f6" style="background:#3b82f6;"></button>
-              <button type="button" class="gate-swatch" data-color="#10b981" style="background:#10b981;"></button>
-              <button type="button" class="gate-swatch" data-color="#a855f7" style="background:#a855f7;"></button>
-              <button type="button" class="gate-swatch" data-color="#ec4899" style="background:#ec4899;"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS SECTION -->
+    <section id="projects" class="reveal">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">Tanlangan ishlar</div>
+          <h2 class="sec-title">Amaliyotda ishlayotgan loyihalar</h2>
+        </div>
+
+        <div class="filter-bar" id="filterBar">
+          <div class="filter-pill-indicator" id="filterIndicator"></div>
+          <button type="button" class="filter-btn active" data-filter="all">Barchasi</button>
+          <button type="button" class="filter-btn" data-filter="web">Web &amp; O‘yinlar</button>
+          <button type="button" class="filter-btn" data-filter="bots">Botlar</button>
+          <button type="button" class="filter-btn" data-filter="brand">Brending</button>
+        </div>
+      </div>
+
+      <div class="projects-grid" id="projectsGrid">
+        <article class="glass-panel project-card" data-category="web" data-tilt onclick="openCaseStudy(0)">
+          <div>
+            <div class="proj-top">
+              <span class="proj-cat">Web &amp; O‘yinlar</span>
+              <span class="proj-arrow">↗</span>
             </div>
+            <h3 class="proj-title" style="margin-top:14px;">azadbei.uz — Interaktiv O‘yin Portali</h3>
+            <p class="proj-desc">Shaxsiy profil, bulutli sinxronizatsiya va rekordlar jadvaliga ega brauzer mini-o‘yinlar platformasi.</p>
           </div>
-          <div class="gate-error" id="gateRegError"></div>
-          <button type="submit" class="gate-submit">Profil ochish va kirish</button>
-        </form>
-      </div>
-    </div>
-
-    <!-- ASOSIY SAYT -->
-    <div id="appShell" class="app-shell locked">
-      <div id="scoreToast" class="score-toast"></div>
-
-      <!-- Header -->
-      <header class="topbar">
-        <div class="brand"><span class="dot"></span> azadbei.uz</div>
-        <div class="topbar-right">
-          <a href="profile.html" class="active-user-pill" title="Profil sahifasi">
-            <span class="user-dot" id="headerUserDot"></span>
-            <span id="headerUserName">Profil</span>
-            <span class="user-score-chip" id="headerUserGames">0 o'yin</span>
-          </a>
-        </div>
-      </header>
-
-      <div class="container">
-        <section class="hero-card">
-          <div class="hero-top">
-            <div class="hero-avatar" id="heroPlayerAvatar">A</div>
-            <div class="hero-title-group">
-              <h1 id="heroPlayerNick">O'yinchi</h1>
-              <span id="heroPlayerSub">O'yin statistikasi</span>
-            </div>
+          <div class="proj-outcome">
+            <span>3 ta o‘yin · Jonli reyting</span>
+            <strong style="color:#0284c7;">Batafsil →</strong>
           </div>
-          <div class="mini-stats">
-            <div class="mini-stat">
-              <strong id="heroGamesCount">0</strong>
-              <span>O'ynalgan partiya</span>
+        </article>
+
+        <article class="glass-panel project-card" data-category="bots" data-tilt onclick="openCaseStudy(1)">
+          <div>
+            <div class="proj-top">
+              <span class="proj-cat">Botlar &amp; E-Commerce</span>
+              <span class="proj-arrow">↗</span>
             </div>
-            <div class="mini-stat">
-              <strong id="heroBestRang">0 ta</strong>
-              <span>Topilgan ranglar</span>
-            </div>
-            <a href="profile.html" class="portfolio-link-card">
-              <strong>Profil ↗</strong>
-              <span>Hisobim</span>
-            </a>
+            <h3 class="proj-title" style="margin-top:14px;">Onlayn Do‘kon &amp; Chek Tasdiqlash Boti</h3>
+            <p class="proj-desc">Veb-vitrinadan buyurtma tanlash va Telegram bot orqali to‘lov cheklarini tezkor tekshirish tizimi.</p>
           </div>
-        </section>
+          <div class="proj-outcome">
+            <span>Avtomatik buyurtma oqimi</span>
+            <strong style="color:#7c3aed;">Batafsil →</strong>
+          </div>
+        </article>
 
-        <div class="games-header" id="games">
-          <h2>Mening o'yinlarim</h2>
+        <article class="glass-panel project-card" data-category="bots" data-tilt onclick="openCaseStudy(2)">
+          <div>
+            <div class="proj-top">
+              <span class="proj-cat">Botlar &amp; Media</span>
+              <span class="proj-arrow">↗</span>
+            </div>
+            <h3 class="proj-title" style="margin-top:14px;">Musiqa Kanallarini Avtomatlashtirish</h3>
+            <p class="proj-desc">Audio fayllarni qayta ishlash, kanalga tayyor formatda joylash va guruhlarni tartibga soluvchi botlar.</p>
+          </div>
+          <div class="proj-outcome">
+            <span>24/7 bulutli ishlash</span>
+            <strong style="color:#7c3aed;">Batafsil →</strong>
+          </div>
+        </article>
+
+        <article class="glass-panel project-card" data-category="brand" data-tilt onclick="openCaseStudy(3)">
+          <div>
+            <div class="proj-top">
+              <span class="proj-cat">Brending &amp; Kontent</span>
+              <span class="proj-arrow">↗</span>
+            </div>
+            <h3 class="proj-title" style="margin-top:14px;">Vizual Identika &amp; Reels Kampaniyalari</h3>
+            <p class="proj-desc">Loyihalar va lokal brendlar uchun logotiplar, bannerlar, xavfsizlik peshlavhalari va qisqa videolar.</p>
+          </div>
+          <div class="proj-outcome">
+            <span>Yagona vizual uslub</span>
+            <strong style="color:#ea580c;">Batafsil →</strong>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- APPROACH SECTION -->
+    <section id="approach" class="reveal">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">Ishlash uslubi</div>
+          <h2 class="sec-title">Qanday yondashaman?</h2>
         </div>
-
-        <section class="games-grid" id="gameList"></section>
       </div>
 
-      <!-- FOOTER NAVIGATSIYA -->
-      <footer>
-        <nav class="footer-nav">
-          <a href="#" class="nav-item active">
-            <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-            <span>Home</span>
-          </a>
-          <button type="button" class="nav-item" onclick="openTopModal()">
-            <svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
-            <span>Top reyting</span>
-          </button>
-          <button type="button" class="nav-item" onclick="openHistoryModal()">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-            <span>O'yin tarixi</span>
-          </button>
-          <a href="profile.html" class="nav-item">
-            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-            <span>Profile</span>
-          </a>
-        </nav>
-      </footer>
-    </div>
+      <div class="process-grid">
+        <div class="glass-panel process-card" data-tilt>
+          <span class="step-num">01 · Tez prototip</span>
+          <h3>G‘oyadan jonli natijagacha</h3>
+          <p>Uzoq nazariya o‘rniga qisqa vaqtda ishlaydigan birinchi talqinni yig‘ib, real qurilmada sinab ko‘raman.</p>
+        </div>
 
-    <!-- TOP REYTING MODALI -->
-    <div id="topModal" class="modal-overlay" onclick="closeModalOnOutside(event, 'topModal')">
-      <div class="modal-content">
-        <span class="close-btn" onclick="closeTopModal()">&times;</span>
-        <div class="modal-head-row">
-          <h2>Reyting</h2>
-          <span class="my-rank-pill" id="topModalRankPill">Siz 1 - o'rindasiz</span>
+        <div class="glass-panel process-card" data-tilt>
+          <span class="step-num">02 · Liquid Glass UI</span>
+          <h3>Silliq va mobil-birinchi</h3>
+          <p>Har bir tugma, shaffof oq shisha qatlam va o‘tish animatsiyasi avval telefon ekranida qulay va yengil ishlashiga moslanadi.</p>
         </div>
-        <div class="lb-tabs" id="topModalTabs">
-          <button type="button" class="lb-tab-btn active" data-cat="all" onclick="switchTopCategory('all')">Barchasi</button>
-          <button type="button" class="lb-tab-btn" data-cat="MemoFruit" onclick="switchTopCategory('MemoFruit')">MemoFruit</button>
-          <button type="button" class="lb-tab-btn" data-cat="Rangli Topishmoq" onclick="switchTopCategory('Rangli Topishmoq')">Rangli</button>
-          <button type="button" class="lb-tab-btn" data-cat="15 Puzzle" onclick="switchTopCategory('15 Puzzle')">15 Puzzle</button>
+
+        <div class="glass-panel process-card" data-tilt>
+          <span class="step-num">03 · Avtomatlashtirish</span>
+          <h3>Takroriy ishlarni botga topshirish</h3>
+          <p>Veb-sahifa, ma’lumotlar bazasi va Telegram botlarni o‘zaro bog‘lab, ortiqcha qo‘l mehnatini olib tashlayman.</p>
         </div>
-        <div class="lb-subnote">
-          <span id="topModalCatLabel">Barcha profillar umumiy reytingi</span>
-          <span id="topModalCountLabel">0 ta profil</span>
-        </div>
-        <div class="leaderboard-list" id="topModalList"></div>
       </div>
-    </div>
+    </section>
 
-    <!-- O'YIN TARIXI MODALI -->
-    <div id="historyModal" class="modal-overlay" onclick="closeModalOnOutside(event, 'historyModal')">
-      <div class="modal-content">
-        <span class="close-btn" onclick="closeHistoryModal()">&times;</span>
-        <div class="modal-head-row">
-          <h2 id="historyModalTitle">O'yin tarixi</h2>
-          <span class="my-rank-pill" id="historyModalCountPill">0 / 10 ta o'yin</span>
+    <!-- PLAYABLE ARCADE SECTION -->
+    <section id="arcade" class="reveal">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">Interaktiv tajriba</div>
+          <h2 class="sec-title">O‘yin rejimi — sinab ko‘ring</h2>
         </div>
-        <div class="lb-tabs" id="historyModalTabs">
-          <button type="button" class="lb-tab-btn active" data-hcat="all" onclick="switchHistoryCategory('all')">Barchasi</button>
-          <button type="button" class="lb-tab-btn" data-hcat="MemoFruit" onclick="switchHistoryCategory('MemoFruit')">MemoFruit</button>
-          <button type="button" class="lb-tab-btn" data-hcat="Rangli Topishmoq" onclick="switchHistoryCategory('Rangli Topishmoq')">Rangli</button>
-          <button type="button" class="lb-tab-btn" data-hcat="15 Puzzle" onclick="switchHistoryCategory('15 Puzzle')">15 Puzzle</button>
-        </div>
-        <div class="history-list" id="historyModalList"></div>
+        <a href="profile.html" class="btn-glass-secondary" style="padding:9px 16px;font-size:0.82rem;">👤 Profil &amp; Reyting</a>
       </div>
-    </div>
 
-    <div id="gameModal" class="modal-overlay" onclick="closeModalOnOutside(event, 'gameModal')">
-      <div class="modal-content">
-        <span class="close-btn" onclick="closeModal()">&times;</span>
-        <div class="modal-logo" id="modalIconContainer">
-          <img id="modalIcon" src="" alt="Logo" />
-        </div>
-        <h2 class="modal-title" id="modalTitle" onclick="launchGameFromModal()" title="O'yinni boshlash uchun bosing">O'yin Nomi</h2>
-        
-        <div class="modal-date" id="modalDate">
-          <svg class="modal-date-icon" viewBox="0 0 24 24">
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-            <line x1="16" y1="2" x2="16" y2="6"></line>
-            <line x1="8" y1="2" x2="8" y2="6"></line>
-            <line x1="3" y1="10" x2="21" y2="10"></line>
-          </svg>
-          <span>Yaratilgan: 11.09.2026</span>
+      <div class="glass-panel arcade-wrap">
+        <div class="arcade-header">
+          <p style="font-size:0.88rem;color:var(--text-secondary);">
+            Portfoliodan chiqmasdan o‘zim yaratgan mini-o‘yinlarni o‘ynab ko‘ring — shaxsiy rekord yangilansa konfetti va ovoz effekti ishga tushadi.
+          </p>
         </div>
 
-        <div class="modal-score-info">
-          <span class="max-score-pill" id="modalMetricRule">Urinish va vaqt</span>
-        </div>
-
-
-        <p class="modal-desc" id="modalDesc">Tavsif...</p>
-        <button class="launch-btn" id="launchBtn">
-          <svg class="btn-icon-svg" viewBox="0 0 24 24">
-            <polygon points="5 3 19 12 5 21 5 3"></polygon>
-          </svg>
-          O'ynashni boshlash
-        </button>
-      </div>
-    </div>
-
-    <div id="gamePlayModal" class="game-modal-overlay" onclick="closeModalOnOutside(event, 'gamePlayModal')">
-      <div class="game-modal-content">
-        <div class="game-modal-header">
-          <h3 class="game-modal-title" id="gameModalTitle">O'yin</h3>
-          <button class="game-modal-close" onclick="closeGamePlayModal()">&times;</button>
-        </div>
-        <iframe id="gameIframe" src="" frameborder="0" scrolling="no" allowfullscreen></iframe>
-      </div>
-    </div>
-
-    <script>
-      const defaultGames = [
-        {
-          title: 'MemoFruit',
-          url: 'memofruit.html',
-          description: 'Klassik va qiziqarli mevalar xotira oʻyini.',
-          icon: './MemoFruitLogo.jpg',
-          date: '10.05.2026',
-          difficulty: "O'rtacha",
-          metricLabel: 'Urinish va vaqt'
-        },
-        {
-          title: 'Rangli Topishmoq',
-          url: 'rangindex.html',
-          description: 'Ranglar va diqqatni jamlash oʻyini.',
-          icon: './rang.jpg',
-          date: '11.06.2026',
-          difficulty: 'Oson',
-          metricLabel: 'Topilgan ranglar'
-        },
-        {
-          title: '15 Puzzle',
-          url: 'FifteenPuzzle.html',
-          description: 'Mantiqiy raqamlar boshqotirmasi.',
-          icon: './puzzle.jpg',
-          date: '20.07.2026',
-          difficulty: 'Qiyin',
-          metricLabel: 'Yurishlar va vaqt'
-        }
-      ];
-
-      const gameList = document.getElementById('gameList');
-      let activeGameUrl = '';
-      let activeGameTitle = '';
-      let gateSelectedColor = '#f97316';
-
-      function switchGateTab(mode) {
-        const loginForm = document.getElementById('gateLoginForm');
-        const regForm = document.getElementById('gateRegisterForm');
-        const loginTab = document.getElementById('gateLoginTab');
-        const regTab = document.getElementById('gateRegisterTab');
-        document.getElementById('gateLoginError').textContent = '';
-        document.getElementById('gateRegError').textContent = '';
-
-        if (mode === 'login') {
-          loginForm.style.display = 'flex';
-          regForm.style.display = 'none';
-          loginTab.classList.add('active');
-          regTab.classList.remove('active');
-        } else {
-          loginForm.style.display = 'none';
-          regForm.style.display = 'flex';
-          loginTab.classList.remove('active');
-          regTab.classList.add('active');
-        }
-      }
-
-      function checkAuthAndBoot() {
-        const authed = getAuthenticatedProfile();
-        const gate = document.getElementById('authGate');
-        const shell = document.getElementById('appShell');
-
-        if (!authed) {
-          gate.classList.remove('hidden');
-          shell.classList.add('locked');
-          if (getProfiles().length === 0) {
-            switchGateTab('register');
-          }
-          return;
-        }
-
-        gate.classList.add('hidden');
-        shell.classList.remove('locked');
-        renderProfileSummary();
-        renderGames();
-      }
-
-      document.getElementById('gateColorPicker').addEventListener('click', (e) => {
-        const btn = e.target.closest('.gate-swatch');
-        if (!btn) return;
-        document.querySelectorAll('.gate-swatch').forEach(el => el.classList.remove('selected'));
-        btn.classList.add('selected');
-        gateSelectedColor = btn.dataset.color;
-      });
-
-      document.getElementById('gateLoginForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const name = document.getElementById('gateLoginName').value;
-        const pass = document.getElementById('gateLoginPassword').value;
-        const res = typeof loginFromCloudOrLocal === 'function'
-          ? await loginFromCloudOrLocal(name, pass)
-          : loginWithCredentials(name, pass);
-        if (!res.ok) {
-          document.getElementById('gateLoginError').textContent = res.error;
-          return;
-        }
-        document.getElementById('gateLoginPassword').value = '';
-        syncAllLocalProfilesToCloud();
-        checkAuthAndBoot();
-      });
-
-      document.getElementById('gateRegisterForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const name = document.getElementById('gateRegName').value;
-        const pass = document.getElementById('gateRegPassword').value;
-        const res = createProfile(name, pass, gateSelectedColor);
-        if (!res.ok) {
-          document.getElementById('gateRegError').textContent = res.error;
-          return;
-        }
-        document.getElementById('gateRegName').value = '';
-        document.getElementById('gateRegPassword').value = '';
-        syncAllLocalProfilesToCloud();
-      checkAuthAndBoot();
-      });
-
-      function formatPlayedDate(isoStr) {
-        try {
-          const d = new Date(isoStr);
-          return d.toLocaleString('uz-UZ', {
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-          });
-        } catch (e) {
-          return '';
-        }
-      }
-
-      function getGameBadgeForProfile(profile, title) {
-        const stats = (profile && profile.gameStats && profile.gameStats[title]) || {};
-        if (title === 'MemoFruit') {
-          return stats.bestAttempts !== null && stats.bestAttempts !== undefined
-            ? `${stats.bestAttempts} urinish · ${formatDurationMMSS(stats.bestTimeSec)}`
-            : 'Hali oynalmagan';
-        }
-        if (title === 'Rangli Topishmoq') {
-          return (stats.plays || 0) > 0
-            ? `${stats.bestFoundColors || 0} ta rang`
-            : 'Hali oynalmagan';
-        }
-        if (title === '15 Puzzle') {
-          return stats.bestMoves !== null && stats.bestMoves !== undefined
-            ? `${stats.bestMoves} yurish · ${formatDurationMMSS(stats.bestTimeSec)}`
-            : 'Hali oynalmagan';
-        }
-        return '';
-      }
-
-      function renderProfileSummary() {
-        const profile = getAuthenticatedProfile();
-        if (!profile) return;
-
-        const color = profile.avatarColor || '#f97316';
-        const rangBest = (profile.gameStats && profile.gameStats['Rangli Topishmoq'] && profile.gameStats['Rangli Topishmoq'].bestFoundColors) || 0;
-
-        document.getElementById('headerUserName').textContent = profile.name;
-        document.getElementById('headerUserGames').textContent = `${profile.gamesPlayed || 0} o'yin`;
-        document.getElementById('headerUserDot').style.background = color;
-
-        const heroAvatar = document.getElementById('heroPlayerAvatar');
-        heroAvatar.textContent = (profile.name || 'O').charAt(0).toUpperCase();
-        heroAvatar.style.background = color;
-        document.getElementById('heroPlayerNick').textContent = profile.name;
-        document.getElementById('heroPlayerSub').textContent = `Jami ${profile.gamesPlayed || 0} ta o'yin yakunlangan`;
-
-        document.getElementById('heroGamesCount').textContent = profile.gamesPlayed || 0;
-        document.getElementById('heroBestRang').textContent = `${rangBest} ta`;
-      }
-
-      function renderGames() {
-        const profile = getAuthenticatedProfile();
-        if (!profile) return;
-        gameList.innerHTML = defaultGames
-          .map((game, index) => {
-            const badge = getGameBadgeForProfile(profile, game.title);
-            return `
-              <article class="game-card" onclick="openModal(${index})">
-                <div>
-                  <div class="game-card-top">
-                    <div class="game-icon">
-                      <img src="${game.icon}" alt="${game.title}" onerror="this.src='https://via.placeholder.com/40'" />
-                    </div>
-                    <span class="best-score-badge">${badge}</span>
-                  </div>
-                  <h3>${game.title}</h3>
-                  <p>${game.description}</p>
-                </div>
-
-              </article>
-            `;
-          })
-          .join('');
-      }
-
-      let activeTopCategory = 'all';
-      let cachedTopLeaderboardBundle = null;
-
-      const TOP_CATEGORY_LABELS = {
-        'all': 'Barcha profillar (shaxsiy rekordlar)',
-        'MemoFruit': 'MemoFruit — eng kam urinish va tez vaqt',
-        'Rangli Topishmoq': 'Rangli Topishmoq — eng koʻp topilgan ranglar',
-        '15 Puzzle': '15 Puzzle — eng kam yurish va tez vaqt'
-      };
-
-      function switchTopCategory(cat) {
-        activeTopCategory = cat;
-        document.querySelectorAll('#topModalTabs .lb-tab-btn').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.cat === cat);
-        });
-        drawTopModalEntries(cachedTopLeaderboardBundle || getLeaderboardData());
-      }
-
-      function drawTopModalEntries(bundle) {
-        cachedTopLeaderboardBundle = bundle;
-        const catData = (bundle && bundle.categories && bundle.categories[activeTopCategory]) || bundle;
-        const entries = catData.list || catData.top10 || [];
-        const myRank = catData.myRank;
-        const pill = document.getElementById('topModalRankPill');
-        const listEl = document.getElementById('topModalList');
-        const catLabel = document.getElementById('topModalCatLabel');
-        const countLabel = document.getElementById('topModalCountLabel');
-
-        if (catLabel) catLabel.textContent = TOP_CATEGORY_LABELS[activeTopCategory] || '';
-        if (countLabel) {
-          countLabel.textContent = activeTopCategory === 'all'
-            ? `${entries.length} ta profil`
-            : `${entries.length} ta ishtirokchi`;
-        }
-
-        pill.textContent = myRank
-          ? `Siz ${myRank} - o'rindasiz`
-          : (activeTopCategory === 'all' ? "O'rningiz aniqlanmoqda" : "Bu o'yinda natija yo'q");
-
-        if (entries.length === 0) {
-          listEl.innerHTML = `<div class="empty-history">Bu bo'limda hali natijalar yo'q.</div>`;
-          return;
-        }
-
-        listEl.innerHTML = entries.map(item => {
-          const rankClass = item.rank === 1 ? 'top1' : item.rank === 2 ? 'top2' : item.rank === 3 ? 'top3' : '';
-          return `
-            <div class="lb-row ${item.isCurrentUser ? 'me' : ''}">
-              <div class="lb-left">
-                <div class="lb-rank ${rankClass}">${item.rank}</div>
-                <div class="lb-avatar" style="background:${item.avatarColor}">${(item.name || 'U').charAt(0).toUpperCase()}</div>
-                <div class="lb-info">
-                  <div class="lb-name">${item.name} ${item.isCurrentUser ? '(Siz)' : ''}</div>
-                  ${item.subText ? `<div class="lb-games">${item.subText}</div>` : ''}
-                </div>
+        <div class="arcade-grid">
+          <div class="mini-game-card">
+            <div class="mg-head">
+              <div class="mg-emoji">🍓</div>
+              <div>
+                <div class="mg-title">MemoFruit</div>
+                <div class="mg-meta">Xotira · Urinish va vaqt</div>
               </div>
-              ${item.metricText ? `<div class="lb-score">${item.metricText}</div>` : ''}
             </div>
-          `;
-        }).join('');
-      }
-
-      async function renderTopModalContent() {
-        drawTopModalEntries(getLeaderboardData());
-        const liveData = await fetchGlobalLeaderboardData();
-        drawTopModalEntries(liveData);
-      }
-
-      let activeHistoryCategory = 'all';
-
-      function switchHistoryCategory(cat) {
-        activeHistoryCategory = cat;
-        document.querySelectorAll('#historyModalTabs .lb-tab-btn').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.hcat === cat);
-        });
-        renderHistoryModalContent();
-      }
-
-      function renderHistoryModalContent() {
-        const profile = getAuthenticatedProfile();
-        if (!profile) return;
-        document.getElementById('historyModalTitle').textContent = `${profile.name} — O'yin tarixi`;
-        const listEl = document.getElementById('historyModalList');
-        const countPill = document.getElementById('historyModalCountPill');
-
-        let history = [];
-        if (activeHistoryCategory === 'all') {
-          history = (profile.history || []).slice(0, 10);
-        } else {
-          const gHist = typeof getNormalizedGameHistories === 'function'
-            ? getNormalizedGameHistories(profile)
-            : {};
-          history = (gHist[activeHistoryCategory] || []).slice(0, 10);
-        }
-
-        if (countPill) {
-          countPill.textContent = `${history.length} / 10 ta o'yin`;
-        }
-
-        if (history.length === 0) {
-          listEl.innerHTML = `<div class="empty-history">Bu bo'limda hali o'yinlar tarixi yo'q.</div>`;
-          return;
-        }
-
-        listEl.innerHTML = history.map(item => `
-          <div class="history-item">
-            <div>
-              <span class="history-game">${item.game}</span>
-              <span class="history-meta">${item.summary || item.details || "Yakunlangan o'yin"}</span>
-            </div>
-            <div class="history-right">
-              <span class="history-points">${item.badge || item.summary || ''}</span>
-              <span class="history-date">${formatPlayedDate(item.playedAt)}</span>
-            </div>
+            <button type="button" class="mg-play-btn" onclick="openGameModal('MemoFruit', 'memofruit.html')">O‘ynash ▶</button>
           </div>
-        `).join('');
+
+          <div class="mini-game-card">
+            <div class="mg-head">
+              <div class="mg-emoji">🎨</div>
+              <div>
+                <div class="mg-title">Rangli Topishmoq</div>
+                <div class="mg-meta">Reaksiya · Topilgan ranglar</div>
+              </div>
+            </div>
+            <button type="button" class="mg-play-btn" onclick="openGameModal('Rangli Topishmoq', 'rangindex.html')">O‘ynash ▶</button>
+          </div>
+
+          <div class="mini-game-card">
+            <div class="mg-head">
+              <div class="mg-emoji">🧩</div>
+              <div>
+                <div class="mg-title">15 Puzzle</div>
+                <div class="mg-meta">Mantiq · Yurish va vaqt</div>
+              </div>
+            </div>
+            <button type="button" class="mg-play-btn" onclick="openGameModal('15 Puzzle', 'FifteenPuzzle.html')">O‘ynash ▶</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT SECTION -->
+    <section id="contact" class="reveal">
+      <div class="glass-panel contact-glass" data-tilt>
+        <div>
+          <div class="sec-kicker">Aloqa</div>
+          <h2 class="sec-title" style="margin-bottom:6px;">Loyiha yoki g‘oyangiz bormi?</h2>
+          <p style="font-size:0.9rem;color:var(--text-secondary);">To‘g‘ridan-to‘g‘ri Telegram orqali yozing — tez javob beraman.</p>
+        </div>
+
+        <div class="contact-actions">
+          <a href="https://t.me/azadbei" target="_blank" rel="noopener" class="btn-glass-primary">Telegram’da yozish ↗</a>
+          <button type="button" class="btn-glass-secondary" id="copyHandleBtn" onclick="copyTelegramHandle()">@azadbei nusxalash</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MOBILE WHITE LIQUID GLASS DOCK -->
+  <nav class="mobile-dock">
+    <a href="#top">Asosiy</a>
+    <a href="#projects">Ishlar</a>
+    <a href="#arcade">O‘yinlar</a>
+    <a href="#contact">Aloqa</a>
+  </nav>
+
+  <!-- CASE STUDY MODAL -->
+  <div class="glass-modal-backdrop" id="caseModal" onclick="if(event.target===this) closeCaseStudy()">
+    <div class="glass-modal-box">
+      <div class="modal-top-bar">
+        <span class="proj-cat" id="csCategory">Yo‘nalish</span>
+        <button type="button" class="modal-close-btn" onclick="closeCaseStudy()">✕</button>
+      </div>
+      <h3 id="csTitle" style="font-size:1.35rem;font-weight:800;margin-bottom:14px;">Loyiha nomi</h3>
+
+      <div class="cs-block">
+        <div class="cs-label">Vazifa</div>
+        <div class="cs-text" id="csProblem"></div>
+      </div>
+      <div class="cs-block">
+        <div class="cs-label">Yechim</div>
+        <div class="cs-text" id="csSolution"></div>
+      </div>
+      <div class="cs-block">
+        <div class="cs-label">Natija</div>
+        <div class="cs-text" id="csResult"></div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;" id="csFooterActions"></div>
+    </div>
+  </div>
+
+  <!-- PLAYABLE GAME MODAL -->
+  <div class="glass-modal-backdrop" id="gameModal" onclick="if(event.target===this) closeGameModal()">
+    <div class="glass-modal-box game-frame-box">
+      <div class="modal-top-bar" style="margin-bottom:10px;">
+        <strong id="gameModalTitle" style="font-size:1.05rem;">O‘yin</strong>
+        <button type="button" class="modal-close-btn" onclick="closeGameModal()">✕</button>
+      </div>
+      <iframe id="gameIframe" src="about:blank" title="Mini o'yin"></iframe>
+    </div>
+  </div>
+
+  <script src="storage.js?v=33"></script>
+  <script>
+    const PILLAR_DATA = {
+      web: {
+        icon: '🧊',
+        title: 'Oq Liquid Glass Veb & O‘yinlar',
+        desc: 'Telefonda silliq ishlovchi portfoliolar, shaffof oq shisha qatlamlar va jonli reyting tizimiga ega brauzer o‘yinlari.',
+        pills: ['White Liquid Glass', '60fps Animatsiya', 'Bulutli reyting']
+      },
+      bots: {
+        icon: '🤖',
+        title: 'Telegram Botlar & Avtomatlashtirish',
+        desc: 'Audio kesish, kanalga avtomatik kontent chiqarish, guruh nazorati va onlayn to‘lov cheklarini tekshiruvchi botlar.',
+        pills: ['Tezkor javob', 'Audio & Media', '24/7 Cloud']
+      },
+      brand: {
+        icon: '✨',
+        title: 'Shaxsiy & Tijoriy Vizual Brending',
+        desc: 'Logotiplar, reklama bannerlari, ijtimoiy tarmoq postlari va qisqa video-kontentlar uchun yaxlit vizual tizim.',
+        pills: ['Logo & Identika', 'Reels & Vizual', 'Kreativ konsept']
       }
+    };
 
-      function openTopModal() {
-        renderTopModalContent();
-        document.getElementById('topModal').style.display = 'flex';
-        registerModalBack(closeTopModal);
-      }
+    const scTabs = document.querySelectorAll('.sc-tab');
+    const scStage = document.getElementById('showcaseStage');
+    scTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        if (tab.classList.contains('active')) return;
+        scTabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const info = PILLAR_DATA[tab.dataset.pillar];
+        if (!info) return;
+        scStage.classList.add('switching');
+        setTimeout(() => {
+          document.getElementById('scIcon').textContent = info.icon;
+          document.getElementById('scTitle').textContent = info.title;
+          document.getElementById('scDesc').textContent = info.desc;
+          document.getElementById('scPills').innerHTML = info.pills.map(p => `<span class="sc-pill">${p}</span>`).join('');
+          scStage.classList.remove('switching');
+        }, 170);
+      });
+    });
 
-      function closeTopModal(fromPopstate = false) {
-        document.getElementById('topModal').style.display = 'none';
-        unregisterModalBack(closeTopModal, fromPopstate);
-      }
-
-      function openHistoryModal() {
-        renderHistoryModalContent();
-        document.getElementById('historyModal').style.display = 'flex';
-        registerModalBack(closeHistoryModal);
-      }
-
-      function closeHistoryModal(fromPopstate = false) {
-        document.getElementById('historyModal').style.display = 'none';
-        unregisterModalBack(closeHistoryModal, fromPopstate);
-      }
-
-      function showScoreToast(text) {
-        const toast = document.getElementById('scoreToast');
-        toast.textContent = text;
-        toast.style.display = 'flex';
-        clearTimeout(window._toastTimer);
-        window._toastTimer = setTimeout(() => {
-          toast.style.display = 'none';
-        }, 3500);
-      }
-
-      let lastRecordedGameKey = '';
-      let lastRecordedGameAt = 0;
-
-      window.addEventListener('message', (event) => {
-        const data = event.data;
-        if (!data || data.type !== 'GAME_FINISHED') return;
-        const now = Date.now();
-        const dedupKey = `${data.game}|${data.details}|${data.attempts}|${data.foundColors}|${data.moves}|${data.timeSec}`;
-        if (dedupKey === lastRecordedGameKey && (now - lastRecordedGameAt) < 1200) {
-          renderProfileSummary();
-          renderGames();
-          return;
-        }
-        lastRecordedGameKey = dedupKey;
-        lastRecordedGameAt = now;
-
-        const result = recordGameResult(data);
-        if (result) {
-          renderProfileSummary();
-          renderGames();
-          showScoreToast(`${data.game}: ${result.entry.summary} — ${result.profile.name}`);
+    document.querySelectorAll('.glass-panel').forEach(card => {
+      card.addEventListener('pointermove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.setProperty('--mx', `${x}px`);
+        card.style.setProperty('--my', `${y}px`);
+        if (card.hasAttribute('data-tilt') && e.pointerType === 'mouse') {
+          const rx = ((y / rect.height) - 0.5) * -4.5;
+          const ry = ((x / rect.width) - 0.5) * 4.5;
+          card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
         }
       });
-
-      // --- TELEFON / BRAUZER ORQAGA (<) TUGMASI BOSHQARUVI ---
-      let modalBackStack = [];
-
-      function registerModalBack(closeFn) {
-        if (!modalBackStack.includes(closeFn)) {
-          modalBackStack.push(closeFn);
-          try {
-            history.pushState({ modalOverlay: true, idx: modalBackStack.length }, '');
-          } catch (e) {}
-        }
-      }
-
-      function unregisterModalBack(closeFn, fromPopstate = false) {
-        const pos = modalBackStack.indexOf(closeFn);
-        if (pos !== -1) {
-          modalBackStack.splice(pos, 1);
-          if (!fromPopstate && history.state && history.state.modalOverlay) {
-            try {
-              history.back();
-            } catch (e) {}
-          }
-        }
-      }
-
-      window.addEventListener('popstate', () => {
-        if (modalBackStack.length > 0) {
-          const fn = modalBackStack.pop();
-          try {
-            fn(true);
-          } catch (e) {}
+      card.addEventListener('pointerleave', () => {
+        if (card.hasAttribute('data-tilt')) {
+          card.style.transform = '';
         }
       });
+    });
 
-      function openModal(index) {
-        const game = defaultGames[index];
-        activeGameUrl = game.url;
-        activeGameTitle = game.title;
-
-        document.getElementById('modalTitle').textContent = game.title;
-        document.getElementById('modalIcon').src = game.icon;
-        
-        document.getElementById('modalDate').innerHTML = `
-          <svg class="modal-date-icon" viewBox="0 0 24 24">
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-            <line x1="16" y1="2" x2="16" y2="6"></line>
-            <line x1="8" y1="2" x2="8" y2="6"></line>
-            <line x1="3" y1="10" x2="21" y2="10"></line>
-          </svg>
-          <span>Yaratilgan: ${game.date}</span>
-        `;
-        
-        document.getElementById('modalMetricRule').textContent = `Hisoblanadi: ${game.metricLabel}`;
-        document.getElementById('modalDesc').textContent = game.description;
-        document.getElementById('gameModal').style.display = 'flex';
-        registerModalBack(closeModal);
-      }
-
-      function closeModal(fromPopstate = false) {
-        document.getElementById('gameModal').style.display = 'none';
-        unregisterModalBack(closeModal, fromPopstate);
-      }
-
-      function closeGamePlayModal(fromPopstate = false) {
-        document.getElementById('gamePlayModal').style.display = 'none';
-        document.getElementById('gameIframe').src = '';
-        renderProfileSummary();
-        renderGames();
-        unregisterModalBack(closeGamePlayModal, fromPopstate);
-      }
-
-      function closeModalOnOutside(event, modalId) {
-        if (event.target.id === modalId) {
-          if (modalId === 'gameModal') closeModal();
-          if (modalId === 'gamePlayModal') closeGamePlayModal();
-          if (modalId === 'topModal') closeTopModal();
-          if (modalId === 'historyModal') closeHistoryModal();
+    const revealEls = document.querySelectorAll('.reveal');
+    const revObs = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revObs.unobserve(entry.target);
         }
-      }
-
-      function launchGameFromModal() {
-        if (!activeGameUrl) {
-          alert("Iltimos, o'yin havolasini kiriting!");
-          return;
-        }
-        let playerName = "O'yinchi";
-        if (typeof getAuthenticatedProfile === 'function') {
-          const profile = getAuthenticatedProfile();
-          if (!profile) {
-            syncAllLocalProfilesToCloud();
-      checkAuthAndBoot();
-            return;
-          }
-          playerName = profile.name;
-        }
-
-        document.getElementById('gameModal').style.display = 'none';
-        if (typeof modalBackStack !== 'undefined') {
-          const gmPos = modalBackStack.indexOf(closeModal);
-          if (gmPos !== -1) modalBackStack.splice(gmPos, 1);
-        }
-
-        const gamePlayModal = document.getElementById('gamePlayModal');
-        const gameIframe = document.getElementById('gameIframe');
-        document.getElementById('gameModalTitle').textContent = `${activeGameTitle} · ${playerName}`;
-        gameIframe.src = activeGameUrl;
-        gamePlayModal.style.display = 'flex';
-        if (typeof registerModalBack === 'function') {
-          registerModalBack(closeGamePlayModal);
-        }
-      }
-
-      document.getElementById('launchBtn').addEventListener('click', launchGameFromModal);
-
-      window.addEventListener('storage', () => {
-        syncAllLocalProfilesToCloud();
-      checkAuthAndBoot();
       });
+    }, { threshold: 0.12 });
+    revealEls.forEach(el => revObs.observe(el));
 
-      syncAllLocalProfilesToCloud();
-      checkAuthAndBoot();
-    </script>
-  </body>
+    document.querySelectorAll('[data-count]').forEach(el => {
+      const target = parseInt(el.dataset.count, 10) || 0;
+      const suffix = target === 100 ? '%' : '+';
+      let current = 0;
+      const step = Math.max(1, Math.ceil(target / 28));
+      const timer = setInterval(() => {
+        current += step;
+        if (current >= target) {
+          el.textContent = target + suffix;
+          clearInterval(timer);
+        } else {
+          el.textContent = current;
+        }
+      }, 32);
+    });
+
+    const filterIndicator = document.getElementById('filterIndicator');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const projectCards = document.querySelectorAll('.project-card');
+
+    function moveFilterIndicator(btn) {
+      if (!btn || !filterIndicator) return;
+      filterIndicator.style.width = `${btn.offsetWidth}px`;
+      filterIndicator.style.transform = `translateX(${btn.offsetLeft - 5}px)`;
+    }
+
+    window.addEventListener('load', () => {
+      moveFilterIndicator(document.querySelector('.filter-btn.active'));
+    });
+    window.addEventListener('resize', () => {
+      moveFilterIndicator(document.querySelector('.filter-btn.active'));
+    });
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        moveFilterIndicator(btn);
+        const cat = btn.dataset.filter;
+        projectCards.forEach(card => {
+          const match = cat === 'all' || card.dataset.category === cat;
+          card.classList.toggle('hidden-card', !match);
+        });
+      });
+    });
+
+    const CASE_STUDIES = [
+      {
+        category: 'Web & O‘yinlar',
+        title: 'azadbei.uz — Interaktiv O‘yin Portali',
+        problem: 'Oddiy statik portfolio tashrif buyuruvchini uzoq ushlab turmaydi — loyiha sifatini darhol jonli sinab ko‘rish imkoniyati kerak edi.',
+        solution: 'Oq Liquid Glass estetikasidagi sahifa ichiga 3 ta brauzer mini-o‘yini, shaxsiy rekordlar hisoblagichi, ovoz va konfetti effektlari hamda bulutli reyting ulandi.',
+        result: 'Foydalanuvchi saytning o‘zida o‘yinlarni o‘ynab, interfeys tezligi va sifatini real vaqtda baholay oladi.',
+        actionLabel: 'O‘yinlarni sinab ko‘rish',
+        actionFn: () => { closeCaseStudy(); document.getElementById('arcade').scrollIntoView({ behavior: 'smooth' }); }
+      },
+      {
+        category: 'Botlar & E-Commerce',
+        title: 'Onlayn Do‘kon & Chek Tasdiqlash Boti',
+        problem: 'Kichik onlayn savdoda mijoz buyurtmasini qabul qilish va to‘lov chekini qo‘lda tekshirish ko‘p vaqt olar edi.',
+        solution: 'Mobilga mos mahsulot vitrinasi va Telegram bot o‘zaro bog‘landi: mijoz tanlagan mahsulot va chek avtomatik ravishda botga tushadi.',
+        result: 'Buyurtmalarni rasmiylashtirish va tasdiqlash jarayoni bir necha barobar tezlashdi.',
+        actionLabel: 'Telegram’da bog‘lanish',
+        actionFn: () => window.open('https://t.me/azadbei', '_blank')
+      },
+      {
+        category: 'Botlar & Media',
+        title: 'Musiqa Kanallarini Avtomatlashtirish',
+        problem: 'Musiqa kanallariga treklarni kesish, nomlash va muntazam joylash qo‘l mehnatini talab qilar edi.',
+        solution: 'Audio fayllarni avtomatik qayta ishlovchi, kanalga tayyor holatda joylovchi va guruhlarda tartib saqlovchi maxsus botlar ishlab chiqildi.',
+        result: 'Kontent chiqarish jarayoni 24/7 rejimda barqaror avtomatlashtirildi.',
+        actionLabel: 'Shunga o‘xshash bot buyurtma qilish',
+        actionFn: () => window.open('https://t.me/azadbei', '_blank')
+      },
+      {
+        category: 'Brending & Kontent',
+        title: 'Vizual Identika & Reels Kampaniyalari',
+        problem: 'Loyihalar va lokal brendlarning ijtimoiy tarmoqlarda bir-biridan tarqoq ko‘rinishi e’tiborni pasaytirar edi.',
+        solution: 'Minimalist logotiplar, reklama bannerlari va dinamik qisqa video-kontentlar yagona rang va tipografika asosida tayyorlandi.',
+        result: 'Sahifalar ko‘rinishi tartibga keldi va auditoriya jalb qilinishi oshdi.',
+        actionLabel: 'Batafsil muhokama',
+        actionFn: () => window.open('https://t.me/azadbei', '_blank')
+      }
+    ];
+
+    function openCaseStudy(idx) {
+      const item = CASE_STUDIES[idx];
+      if (!item) return;
+      document.getElementById('csCategory').textContent = item.category;
+      document.getElementById('csTitle').textContent = item.title;
+      document.getElementById('csProblem').textContent = item.problem;
+      document.getElementById('csSolution').textContent = item.solution;
+      document.getElementById('csResult').textContent = item.result;
+      const footer = document.getElementById('csFooterActions');
+      footer.innerHTML = '';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-glass-primary';
+      btn.style.padding = '10px 18px';
+      btn.style.fontSize = '0.84rem';
+      btn.textContent = item.actionLabel;
+      btn.onclick = item.actionFn;
+      footer.appendChild(btn);
+
+      document.getElementById('caseModal').classList.add('open');
+    }
+
+    function closeCaseStudy() {
+      document.getElementById('caseModal').classList.remove('open');
+    }
+
+    function openGameModal(title, url) {
+      document.getElementById('gameModalTitle').textContent = title;
+      document.getElementById('gameIframe').src = url;
+      document.getElementById('gameModal').classList.add('open');
+    }
+
+    function closeGameModal() {
+      document.getElementById('gameModal').classList.remove('open');
+      document.getElementById('gameIframe').src = 'about:blank';
+    }
+
+    function copyTelegramHandle() {
+      const btn = document.getElementById('copyHandleBtn');
+      navigator.clipboard?.writeText('@azadbei').catch(() => {});
+      if (btn) {
+        btn.textContent = 'Nusxalandi ✓';
+        setTimeout(() => { btn.textContent = '@azadbei nusxalash'; }, 1700);
+      }
+    }
+  </script>
+</body>
 </html>
